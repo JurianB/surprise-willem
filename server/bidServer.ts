@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, resolve as resolvePath } from 'node:path';
 import type { Plugin } from 'vite';
@@ -42,7 +43,22 @@ function readBody(req: IncomingMessage): Promise<string> {
   });
 }
 
-export default function bidServer(): Plugin {
+/** Alle API-logica, los van Vite, zodat hij ook op een gewone Node-server (Render) kan draaien. */
+export function createApiHandler() {
+  // Wachtwoord voor het host-scherm (de tv). Leeg = geen wachtwoord (lokaal ontwikkelen).
+  const PASSWORD = process.env.HOST_PASSWORD ?? '';
+  const token = PASSWORD ? createHmac('sha256', PASSWORD).update('willem-host-v1').digest('hex') : '';
+  const COOKIE = 'willem_host';
+  const readCookie = (req: IncomingMessage) => {
+    const m = /(?:^|;\s*)willem_host=([a-f0-9]+)/.exec(req.headers.cookie ?? '');
+    return m ? m[1] : '';
+  };
+  const isHost = (req: IncomingMessage) => {
+    if (!PASSWORD) return true;
+    const c = readCookie(req);
+    return c.length === token.length && timingSafeEqual(Buffer.from(c), Buffer.from(token));
+  };
+  const loginFails = new Map<string, { n: number; until: number }>();
   const clients = new Set<Client>();
   const lastBidByName = new Map<string, number>();
   const photos = new Map<string, string>(); // selfie per naam (kleine JPEG data-URL)
@@ -96,6 +112,12 @@ export default function bidServer(): Plugin {
     const path = url.pathname;
 
     if (req.method === 'GET' && path === '/events') {
+      const role = url.searchParams.get('role') ?? 'phone';
+      if (role === 'host' && !isHost(req)) {
+        res.statusCode = 401;
+        res.end();
+        return;
+      }
       res.writeHead(200, {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache, no-transform',
@@ -104,7 +126,7 @@ export default function bidServer(): Plugin {
       });
       res.write(':ok\n\n');
       const rawId = (url.searchParams.get('id') ?? '').slice(0, 40);
-      const client: Client = { res, role: url.searchParams.get('role') ?? 'phone', id: rawId || undefined };
+      const client: Client = { res, role, id: rawId || undefined };
       clients.add(client);
       send(client, { type: 'state', state: lastState });
       announce();
@@ -116,6 +138,47 @@ export default function bidServer(): Plugin {
         }
         announce();
       });
+      return;
+    }
+
+    // wachtwoord-login voor het host-scherm
+    if (path === '/auth' && req.method === 'GET') {
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(JSON.stringify({ required: !!PASSWORD, ok: isHost(req) }));
+      return;
+    }
+    if (path === '/login' && req.method === 'POST') {
+      const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim();
+      const f = loginFails.get(ip);
+      if (f && f.n >= 8 && Date.now() < f.until) {
+        res.statusCode = 429;
+        res.end();
+        return;
+      }
+      try {
+        const b = JSON.parse(await readBody(req)) as { password?: unknown };
+        const given = createHmac('sha256', 'cmp').update(String(b.password ?? '')).digest();
+        const want = createHmac('sha256', 'cmp').update(PASSWORD).digest();
+        if (PASSWORD && timingSafeEqual(given, want)) {
+          loginFails.delete(ip);
+          const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+          res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure}`);
+          res.statusCode = 204;
+        } else {
+          loginFails.set(ip, { n: (f?.n ?? 0) + 1, until: Date.now() + 5 * 60_000 });
+          res.statusCode = 401;
+        }
+      } catch {
+        res.statusCode = 400;
+      }
+      res.end();
+      return;
+    }
+    // alles hieronder dat de show bestuurt (state, config schrijven, iTunes) is alleen voor de host
+    if (!isHost(req) && ((req.method === 'POST' && (path === '/state' || path === '/config')) || path === '/itunes')) {
+      res.statusCode = 401;
+      res.end();
       return;
     }
 
@@ -134,7 +197,7 @@ export default function bidServer(): Plugin {
       }
       if (req.method === 'POST') {
         const ra = req.socket.remoteAddress ?? '';
-        if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ra)) {
+        if (!PASSWORD && !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ra)) {
           res.statusCode = 403; // alleen de laptop zelf mag de config schrijven
           res.end('{}');
           return;
@@ -292,6 +355,11 @@ export default function bidServer(): Plugin {
     next();
   };
 
+  return handler;
+}
+
+export default function bidServer(): Plugin {
+  const handler = createApiHandler();
   return {
     name: 'willem-bid-server',
     configureServer(server) {

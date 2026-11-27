@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: willem-surprise
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npx vite build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST_PASSWORD
+        sync: false   # vul het wachtwoord in via het Render-dashboard
+      - key: NODE_VERSION
+        value: "20"

@@ -2,6 +2,7 @@ import { Component, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import PhoneApp from './phone/PhoneApp';
+import HostGate from './HostGate';
 import './styles.css';
 
 class Boundary extends Component<{ children: ReactNode }, { err: Error | null }> {
@@ -28,6 +29,6 @@ const isPhone = new URLSearchParams(window.location.search).has('bied');
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Boundary>{isPhone ? <PhoneApp /> : <App />}</Boundary>
+    <Boundary>{isPhone ? <PhoneApp /> : <HostGate><App /></HostGate>}</Boundary>
   </StrictMode>,
 );
