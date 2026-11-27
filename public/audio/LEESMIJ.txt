@@ -1,0 +1,6 @@
+Zet hier je eigen geluidsbestand voor de kermis-pagina:
+
+  kermis-refrein.mp3
+
+Het wordt afgespeeld (en herhaald) zodra de kermis-pagina start; de achtergrondmuziek gaat dan even uit.
+Staat het bestand er niet, dan is de kermis gewoon stil. Aan/uit zetten kan in het geheime menu (S).

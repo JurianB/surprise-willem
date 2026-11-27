@@ -1,0 +1,149 @@
+{
+  "acts": {
+    "strafregels": {
+      "title": "Willems strafregels"
+    },
+    "wanted": {
+      "title": "Gezocht in heel Nederland!",
+      "question": "Waarom denk jij dat Willem wordt gezocht?"
+    },
+    "intro": {
+      "step3": "Doe gezellig mee!",
+      "who": "🛋️ Doe lekker mee",
+      "button": "✔ Iedereen is klaar, beginnen maar"
+    },
+    "handel": {
+      "intro": [
+        "Willem klikt een item aan uit de voorraad",
+        "Willem houdt een verkooppraatje",
+        "Beoordeel het verkooppraatje van Willem",
+        "Bieden maar!"
+      ]
+    },
+    "schuur": {
+      "line": "Wie schuurt het hardst: Team Willem of Team Nina?",
+      "title": "Schuren maar!"
+    },
+    "kruipruimte": {
+      "title": "Wie ging de kruipruimte in?",
+      "line": "In de kruipruimte… Wie durfde? Stem op je telefoon!",
+      "question": ""
+    }
+  },
+  "layout": {
+    "strafregels": {
+      "knop": {
+        "w": 708,
+        "s": 1.13
+      },
+      "piet": {
+        "w": 478
+      },
+      "inhoud": {
+        "w": 1212
+      }
+    },
+    "wanted": {
+      "knop": {
+        "w": 603
+      },
+      "cue.piet": {
+        "w": 325,
+        "x": -101,
+        "s": 1.05,
+        "y": -84
+      },
+      "cue.knop": {
+        "x": 73,
+        "y": -170
+      }
+    },
+    "intro": {
+      "play.inhoud": {
+        "w": 1273,
+        "x": 69
+      }
+    },
+    "handel": {
+      "play.hint": {
+        "hidden": true
+      },
+      "play.balie": {
+        "w": 609
+      }
+    },
+    "schuur": {
+      "play.muziek": {
+        "x": 1095,
+        "y": -647,
+        "s": 0.57
+      },
+      "play.titel": {
+        "x": 17,
+        "y": -87
+      },
+      "play.inhoud": {
+        "x": 10,
+        "y": -61
+      }
+    },
+    "liedje": {
+      "play.titel": {
+        "hidden": true,
+        "x": 3,
+        "y": -96
+      },
+      "play.inhoud": {
+        "s": 1,
+        "x": 5,
+        "y": -53
+      }
+    },
+    "spook": {
+      "play.titel": {
+        "x": 0,
+        "y": 35
+      },
+      "play.inhoud": {
+        "x": -324,
+        "y": -297,
+        "hidden": true
+      },
+      "play.piet": {
+        "hidden": true
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "wanted",
+    "wanted-gedicht",
+    "handel",
+    "handel-gedicht",
+    "schuur",
+    "liedje",
+    "spook",
+    "kruipruimte",
+    "kruipruimte-gedicht",
+    "bouwturk",
+    "muurvarken-gedicht",
+    "muurvarken",
+    "muurvarken-antwoord",
+    "bouwturk-gedicht",
+    "sokken",
+    "strafregels",
+    "finale"
+  ],
+  "text": {
+    "wanted": {
+      "cue.title": {
+        "size": 1
+      }
+    }
+  },
+  "hidden": [
+    "intro-gedicht",
+    "schuur-gedicht",
+    "liedje-gedicht"
+  ]
+}
