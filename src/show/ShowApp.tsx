@@ -376,7 +376,7 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
         body = <FinaleAct key={key} act={act} {...common} onDone={afterPlay} scores={scores} budget={budget} />;
         break;
       default:
-        body = <FinaleAct key={key} act={act} {...common} onDone={afterPlay} scores={scores} budget={budget} />;
+        body = <FinaleAct key={key} act={act as never} {...common} onDone={afterPlay} scores={scores} budget={budget} />;
     }
   }
 

@@ -130,7 +130,7 @@ export default function AnimAct({ act, onDone }: ActProps<'anim'>) {
         <Editable actId={act.id} field="caption" value={act.caption} prefix={`${act.emoji} `} />
       </Movable>
       <Movable id="inhoud" className="anim-main">
-        {act.variant === 'ghost' ? <Spook /> : <Socks />}
+        {(act.variant as string) === 'ghost' ? <Spook /> : <Socks />}
         <div className="anim-cue">
           <span>📜 Lees voor vanaf:</span>
           <b>“<Editable actId={act.id} field="cue" value={act.cue} />”</b>

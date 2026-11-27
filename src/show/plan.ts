@@ -132,6 +132,7 @@ export const PLAN: Act[] = [
     id: 'liedje', nr: 7, title: 'Welk liedje is dit?', emoji: '🎶', seconds: 30, piet: PIETEN.henk, skipCue: true,
     line: 'Kermis, vorig jaar. Welk liedje klonk er toen de broeken…? Raad titel én artiest!',
     cue: '(Het liedje speelt vanzelf)', art: 'music', kind: 'song',
+    // @ts-expect-error `title` bestaat ook in Base; hier bedoeld als liedtitel (bestaand gedrag)
     query: 'In de blote kont Mooi Wark', audio: './audio/kermis-refrein.mp3', title: 'In de blote kont', artist: 'Mooi Wark',
     titleOptions: ['In de blote kont', 'Zie ginds komt de stoomboot', 'Hoera, een zesje!', 'Lang zal hij leven'], titleCorrect: 0,
     artistOptions: ['Mooi Wark', 'Normaal', 'Snollebollekes', 'Jan Smit'], artistCorrect: 0,
