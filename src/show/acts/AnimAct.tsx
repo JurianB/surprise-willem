@@ -103,7 +103,7 @@ export default function AnimAct({ act, onDone }: ActProps<'anim'>) {
           <Editable actId={act.id} field="caption" value={act.caption} prefix={`${act.emoji} `} />
         </Movable>
         <Movable id="gedicht" className="sp-poemhead" style={{ position: 'absolute', left: '50%', top: '44%', zIndex: 12 }} baseTransform="translate(-50%, -50%)">
-          <Editable actId={act.id} field="heading" value={act.heading || 'Lees gedicht 3 voor'} />
+          <Editable actId={act.id} field="heading" value={act.heading || 'Lees gedicht 4 voor'} />
         </Movable>
         <Movable id="inhoud" className="anim-main sp-main">
           <div className="anim-cue sp-cue">

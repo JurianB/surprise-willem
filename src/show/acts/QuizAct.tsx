@@ -10,6 +10,8 @@ import { Poster } from './VoteAct';
 import { OptionsDelayBar, useOptionsDelay, ActArt, PietHost, PlayerFace, pushAct, useActMessages, useCountdown } from '../ui';
 import { EditCtx, Editable, Movable } from '../EditContext';
 import type { ActProps } from './types';
+import { StudioBackdrop, QuizStand } from '../Studio';
+import { optLetter } from '../../lib/optLetter';
 
 interface Ans {
   name: string;
@@ -82,8 +84,9 @@ export default function QuizAct({ act, players, onDone, addPoints }: ActProps<'q
   const right = Object.values(answers).filter((a) => a.i === act.correct);
 
   return (
-    <div className={`scene show-scene vote quiz ${act.poster ? 'no-piet' : ''}`}>
-      <Ambient />
+    <div className={`scene show-scene vote quiz ${act.poster ? 'no-piet has-poster' : ''} ${act.studio ? 'studio-q' : ''}`}>
+      {act.studio ? <StudioBackdrop /> : <Ambient />}
+      {act.studio && <QuizStand left={showOpts ? (phase === 'ask' ? left : 0) : act.seconds} />}
       <ActArt kind={act.art} />
       <Movable id="titel" className="act-title">
         <Editable actId={act.id} field="title" value={act.title} prefix={`${act.emoji} `} />
@@ -107,11 +110,11 @@ export default function QuizAct({ act, players, onDone, addPoints }: ActProps<'q
           </motion.div>
         )}
         {(act.question.trim().toLowerCase() !== act.title.trim().toLowerCase() || preview) && <div className="q-text"><Editable actId={act.id} field="question" value={act.question} /></div>}
-        <div className={act.options.length > 2 ? 'opt-grid' : ''}>
+        <div className={act.options.length > 2 ? `opt-grid ${act.options.length > 6 ? 'many' : act.options.length > 4 ? 'mid' : ''}` : ''}>
         {showOpts && act.options.map((o, i) => (
           <motion.div key={o} className={`opt-row ${phase === 'reveal' ? (i === act.correct ? 'win' : 'lose') : ''}`} initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.12 }}>
             <div className="opt-label">
-              <span className="opt-letter">{'ABCD'[i]}</span> {o}
+              <span className="opt-letter">{optLetter(i)}</span> {o}
             </div>
             <div className="opt-bar">
               <motion.div animate={{ width: `${(counts[i] / max) * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} />

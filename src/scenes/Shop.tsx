@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Ambient from '../components/Ambient';
 import Person from '../components/Person';
-import Bubble from '../components/Bubble';
 import ItemIcon from '../components/ItemIcon';
 import AuctionModal, { type AuctionResult } from '../components/AuctionModal';
 import EventCard from '../components/EventCard';
@@ -180,15 +179,6 @@ export default function Shop({ results, adsLive, onAdUploaded, onResult, onEvent
           <Person mood={mood} shades={mood === 'cool'} wave width={400} />
         </div>
       </Movable>
-      <Movable id="bubbel" style={{ position: 'absolute', left: 90, top: 190, width: 560, zIndex: 30 }}>
-        <Bubble text={line} progress={sloganP} style={{ position: 'static' }} tail="bottom" />
-      </Movable>
-
-      <Movable id="balie" className="counter">
-        <span>🧾 Willems Winkelbalie</span>
-        <span className="counter-sub">Pinnen, Pakken, Plezier</span>
-      </Movable>
-
       <Movable id="advertenties" className="shelf-grid">
         {ITEMS.map((item, i) => {
           if (i >= adsLive) {

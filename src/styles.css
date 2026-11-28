@@ -1593,3 +1593,70 @@ button.hud-omzet:hover { filter: brightness(1.05); transform: translateY(-2px); 
 .ph-title{font-size:clamp(20px,5.6vw,28px);white-space:nowrap;min-width:0}
 .ph-title small{overflow:hidden;text-overflow:ellipsis;max-width:36vw}
 .ph-score{font-size:13px;padding:5px 10px;flex:none}
+
+/* gecentreerde titel naast de poster + antwoordkaarten verticaal gecentreerd */
+.show-scene.has-poster .act-title{align-self:stretch;margin-left:480px;margin-right:20px;text-align:center}
+.opt-grid{align-items:stretch}
+.opt-grid .opt-row{justify-content:center}
+.opt-grid .opt-label{display:flex;align-items:center;gap:12px;padding-right:64px}
+.opt-grid .opt-letter{flex:none;margin-right:0}
+.opt-grid .opt-count{top:50%;transform:translateY(-50%)}
+
+.gm-wide{max-width:1300px;margin-left:auto;margin-right:auto;font-size:38px;line-height:1.3}
+.gm-wide{white-space:pre-line}
+.gm-panel{position:relative;z-index:2;background:rgba(14,8,34,.78);border-radius:36px;padding:22px 56px 28px;box-shadow:0 12px 40px rgba(0,0,0,.45);max-width:1500px;margin:0 auto}
+.gm-panel .gm-sub.small{opacity:1}
+
+/* veel antwoordopties (bv. 11 spelers): kolommen + kleinere kaarten, en ruimte voor de Verder-knop */
+.show-scene.quiz,.show-scene.vote{padding-bottom:130px}
+.opt-letter{min-width:1.5em;font-weight:900;background:#ffd23f;color:#222;border-radius:.3em;padding:0 .15em;font-size:.85em}
+.opt-grid.mid .opt-row{font-size:26px;padding:10px 16px 12px}
+.opt-grid.many{grid-template-columns:1fr 1fr 1fr;gap:10px}
+.opt-grid.many .opt-row{font-size:27px;padding:12px 14px 14px;gap:8px;border-radius:16px}
+.opt-grid.many .opt-label{padding-right:40px;gap:8px}
+.opt-grid.many .opt-count{font-size:28px;right:12px}
+.opt-grid.many .opt-bar{height:12px}
+.vote-main:has(.opt-grid.many){padding:18px 28px}
+.vote-main:has(.opt-grid.many) .song-status{margin-top:8px;font-size:20px}
+.vote-main:has(.opt-grid.many) .q-foot{font-size:24px;margin-top:8px}
+.vote-main:has(.opt-grid.many) .quiz-intro.small{font-size:22px;padding:8px 18px;margin-bottom:10px}
+
+/* telefoon: veel opties compacter zodat ze zonder scrollen passen */
+.ph-opts:has(.ph-opt:nth-child(7)){gap:6px;margin:8px 0}
+.ph-opts:has(.ph-opt:nth-child(7)) .ph-opt{padding:9px 14px;font-size:18px;border-width:2px}
+
+/* ===== Quiz-studio (Bouwwoordenschatquiz) ===== */
+.studio-bg{position:absolute;inset:0;z-index:0;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#1d3f8f 0%,#0b1840 55%,#050b22 100%)}
+.studio-beam{position:absolute;top:-120px;width:380px;height:1500px;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,226,120,.38),rgba(255,226,120,0) 78%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);animation:studio-sweep 9s ease-in-out infinite}
+.studio-beam.b1{left:8%;--r:14deg;transform:rotate(14deg)}
+.studio-beam.b2{left:42%;--r:0deg;animation-delay:-3s;background:linear-gradient(180deg,rgba(120,200,255,.35),rgba(120,200,255,0) 78%)}
+.studio-beam.b3{right:6%;--r:-14deg;transform:rotate(-14deg);animation-delay:-6s}
+@keyframes studio-sweep{0%,100%{transform:rotate(var(--r,0deg))}50%{transform:rotate(calc(var(--r,0deg) + 8deg))}}
+.studio-leds{position:absolute;left:0;right:0;top:0;height:16px;display:flex;justify-content:space-between;padding:0 14px;z-index:1}
+.studio-leds i{width:34px;height:10px;margin-top:3px;border-radius:5px;background:#ffd23f;box-shadow:0 0 14px #ffd23f}
+.studio-leds i:nth-child(3n){background:#4cc9f0;box-shadow:0 0 14px #4cc9f0}
+.studio-floor{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(76,140,255,.22) 100%),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 120px);border-top:2px solid rgba(255,255,255,.18)}
+.studio-q .vote-main{margin-left:40px;margin-right:auto;width:calc(var(--sw,1920px) - 640px);background:rgba(8,16,52,.9);box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 0 3px rgba(255,210,63,.5)}
+.studio-q .act-title{margin-left:40px;width:calc(var(--sw,1920px) - 640px)}
+.studio-q .opt-grid{grid-template-columns:1fr 1fr}
+.quiz-stand{position:absolute;right:36px;bottom:0;width:520px;height:640px;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.qs-willem{position:relative;z-index:1;margin-bottom:-120px}
+.qs-desk{position:relative;z-index:2;width:420px;height:300px;border-radius:26px 26px 0 0;background:linear-gradient(180deg,#2c4fb8,#16296b);border:4px solid #ffd23f;box-shadow:0 -4px 30px rgba(255,210,63,.35);display:flex;flex-direction:column;align-items:center;padding-top:14px}
+.qs-top{position:absolute;left:-14px;right:-14px;top:-18px;height:26px;border-radius:14px;background:linear-gradient(180deg,#ffe27a,#d8a521)}
+.qs-screen{margin-top:14px;width:250px;border-radius:18px;background:#03081f;border:3px solid #4cc9f0;box-shadow:inset 0 0 22px rgba(76,201,240,.4);display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;color:#9fe3ff}
+.qs-screen small{font-size:20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.qs-screen b{font-size:112px;line-height:1;font-weight:900;color:#ffd23f;text-shadow:0 0 22px rgba(255,210,63,.7);font-variant-numeric:tabular-nums}
+.qs-screen b.urgent{color:#ff5a5f;text-shadow:0 0 22px rgba(255,90,95,.8)}
+.qs-name{margin-top:auto;margin-bottom:22px;font-size:34px;font-weight:900;letter-spacing:.2em;color:#ffd23f}
+.studio-scene{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 0 0 90px}
+.studio-title{position:relative;z-index:3;max-width:1000px;text-align:left}
+.studio-title h1{font-size:104px;line-height:1.05;margin:10px 0;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(255,210,63,.45)}
+.studio-kicker{font-size:34px;font-weight:800;color:#ffd23f;letter-spacing:.06em}
+.studio-sub{font-size:44px;font-weight:700;color:#9fe3ff}
+.studio-go{position:absolute;left:90px;bottom:60px;z-index:6;font-size:40px;padding:14px 44px}
+.studio-go{left:90px;bottom:150px}
+.studio-title{max-width:none}
+.studio-title h1{font-size:78px;white-space:nowrap}
+.studio-lines{max-width:1100px}
+.studio-lines p{font-size:64px;line-height:1.25;font-weight:800;color:#fff;margin:0 0 28px;text-shadow:0 5px 0 rgba(0,0,0,.35),0 0 30px rgba(255,210,63,.35)}
+.studio-lines p:last-child{color:#ffd23f}

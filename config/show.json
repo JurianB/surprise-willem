@@ -27,7 +27,44 @@
     "kruipruimte": {
       "title": "Wie ging de kruipruimte in?",
       "line": "In de kruipruimte… Wie durfde? Stem op je telefoon!",
-      "question": ""
+      "question": "",
+      "optDelay": 10,
+      "options": [
+        "Willem",
+        "Nina",
+        "Maarten",
+        "Tante Miranda",
+        "Bowie",
+        "Ome Tonny",
+        "Tante Ingrid",
+        "Renske",
+        "Ome Martin"
+      ]
+    },
+    "kruipruimte-gedicht": {
+      "heading": "Lees gedicht 5 voor"
+    },
+    "bouwturk": {
+      "options": [
+        "Iemand die zelf zijn huis verbouwt",
+        "Een bouwvakker die alles aanpakt",
+        "Een soort bouwkraan",
+        "Een stoere tegelzetter",
+        "Een loopjongen",
+        "Een bouwvakker uit Turkije"
+      ],
+      "question": "\n",
+      "gift": null
+    },
+    "muurvarken": {
+      "options": [
+        "Een spaarvarken voor in de muur",
+        "Een soort bouwmateriaal",
+        "Een ton stinkend cement",
+        "Iemand uit Polen die muren stuct",
+        "Een stevige lunch voor een klusdag",
+        "Een bruine troffel"
+      ]
     }
   },
   "layout": {
@@ -56,6 +93,10 @@
       "cue.knop": {
         "x": 73,
         "y": -170
+      },
+      "play.poster": {
+        "x": -1,
+        "y": 135
       }
     },
     "intro": {
@@ -74,7 +115,7 @@
     },
     "schuur": {
       "play.muziek": {
-        "x": 1095,
+        "x": 1133,
         "y": -647,
         "s": 0.57
       },
@@ -122,12 +163,16 @@
     "handel-gedicht",
     "schuur",
     "liedje",
+    "liedje-gedicht",
     "spook",
     "kruipruimte",
     "kruipruimte-gedicht",
+    "gedicht-6",
+    "bouwquiz",
     "bouwturk",
-    "muurvarken-gedicht",
+    "muurvarken-intro",
     "muurvarken",
+    "muurvarken-gedicht",
     "muurvarken-antwoord",
     "bouwturk-gedicht",
     "sokken",
@@ -144,6 +189,6 @@
   "hidden": [
     "intro-gedicht",
     "schuur-gedicht",
-    "liedje-gedicht"
+    "muurvarken-gedicht"
   ]
 }

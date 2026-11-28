@@ -8,8 +8,9 @@ import AutoButton from '../AutoButton';
 import PlayerStatus from '../PlayerStatus';
 import { EditCtx, Editable, Movable } from '../EditContext';
 import type { ActProps } from './types';
+import { StudioBackdrop, QuizStand } from '../Studio';
 
-export function Poster({ reveal }: { reveal: boolean }) {
+export function Poster(_: { reveal?: boolean }) {
   return (
     <motion.div className="wanted" initial={{ rotate: -14, scale: 0.4, opacity: 0 }} animate={{ rotate: -4, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 12 }}>
       <div className="wanted-top">GEZOCHT</div>
@@ -18,12 +19,6 @@ export function Poster({ reveal }: { reveal: boolean }) {
         <span>😎</span>
       </div>
       <div className="wanted-name">WILLEM</div>
-      <div className="wanted-sub">Verdacht van onverklaarbare inkomsten</div>
-      {reveal && (
-        <motion.div className="wanted-stamp" initial={{ scale: 4, opacity: 0, rotate: -30 }} animate={{ scale: 1, opacity: 1, rotate: -14 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}>
-          ONVERKLAARBAAR
-        </motion.div>
-      )}
     </motion.div>
   );
 }
@@ -76,8 +71,9 @@ export default function VoteAct({ act, players, onDone }: ActProps<'vote'>) {
   const max = Math.max(1, ...counts);
 
   return (
-    <div className="scene show-scene vote">
-      <Ambient />
+    <div className={`scene show-scene vote ${act.poster ? "has-poster" : ""} ${act.studio ? "studio-q" : ""}`}>
+      {act.studio ? <StudioBackdrop /> : <Ambient />}
+      {act.studio && <QuizStand left={showOpts ? (phase === "ask" ? left : 0) : act.seconds} />}
       <ActArt kind={act.art} />
       <Movable id="titel" className="act-title">
         <Editable actId={act.id} field="title" value={act.title} prefix={`${act.emoji} `} />
@@ -89,7 +85,7 @@ export default function VoteAct({ act, players, onDone }: ActProps<'vote'>) {
       )}
       <Movable id="inhoud" className={`vote-main ${act.poster ? 'with-poster' : ''}`}>
         {(act.question.trim().toLowerCase() !== act.title.trim().toLowerCase() || preview) && <div className="q-text"><Editable actId={act.id} field="question" value={act.question} /></div>}
-        <div className={act.options.length > 2 ? 'opt-grid' : ''}>
+        <div className={act.options.length > 2 ? `opt-grid ${act.options.length > 6 ? 'many' : act.options.length > 4 ? 'mid' : ''}` : ''}>
         {showOpts && act.options.map((o, i) => (
           <motion.div key={o} initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.12 }} className={`opt-row ${phase === 'reveal' && counts[i] === max && max > 0 ? 'win' : ''}`}>
             <div className="opt-label">{o}</div>

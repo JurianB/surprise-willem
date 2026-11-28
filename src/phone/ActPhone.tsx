@@ -1,3 +1,4 @@
+import { optLetter } from '../lib/optLetter';
 import { useEffect, useRef, useState } from 'react';
 import { sendAct, type ActPublic } from '../net';
 import { ping } from './ping';
@@ -147,7 +148,7 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
                 const cls = act.locked && right !== undefined ? (i === right ? 'right' : songPicks[g] === i ? 'wrong' : '') : songPicks[g] === i ? 'picked' : '';
                 return (
                   <button key={o} className={`ph-opt ${cls}`} disabled={songPicks[g] !== null || !!act.locked} onClick={() => pickSong(g, i)}>
-                    {'ABCD'[i]}. {o}
+                    {optLetter(i)}. {o}
                   </button>
                 );
               })}
@@ -299,8 +300,9 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
     return (
       <div className="ph-card">
         <div className="ph-emoji">🎁</div>
-        <div className="ph-name">Cadeau-moment!</div>
-        <p className="ph-sub">Heb jij {act.text}? Geef het aan Willem!</p>
+        <div className="ph-name">{act.title || "Cadeau-moment!"}</div>
+        <p className="ph-sub">{(act as { custom?: boolean }).custom ? act.text : `Heb jij ${act.text}? Geef het aan Willem!`}</p>
+        {(act as { sub?: string }).sub && <p className="ph-sub" style={{ whiteSpace: 'pre-line' }}>{(act as { sub?: string }).sub}</p>}
       </div>
     );
   }
@@ -322,7 +324,7 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
             const cls = act.locked && act.correct !== undefined ? (i === act.correct ? 'right' : picked === i ? 'wrong' : '') : picked === i ? 'picked' : '';
             return (
               <button key={o} className={`ph-opt ${cls}`} disabled={picked !== null || !!act.locked} onClick={() => choose(i)}>
-                {act.kind === 'quiz' ? `${'ABCD'[i]}. ` : ''}
+                {act.kind === 'quiz' ? `${optLetter(i)}. ` : ''}
                 {o}
               </button>
             );

@@ -4,3 +4,10 @@ Zet hier je eigen geluidsbestand voor de kermis-pagina:
 
 Het wordt afgespeeld (en herhaald) zodra de kermis-pagina start; de achtergrondmuziek gaat dan even uit.
 Staat het bestand er niet, dan is de kermis gewoon stil. Aan/uit zetten kan in het geheime menu (S).
+
+Bouwwoordenschatquiz-intro: zet hier je eigen thema-muziek (Bob de Bouwer):
+
+  bob-de-bouwer.mp3
+
+Het speelt (met fade-in/out, herhalend) zolang het introscherm van de quiz in beeld is; de achtergrondmuziek gaat dan even uit.
+Staat het bestand er niet, dan is het scherm gewoon stil.

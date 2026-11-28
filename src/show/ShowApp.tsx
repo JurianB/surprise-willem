@@ -20,6 +20,7 @@ import SongAct from './acts/SongAct';
 import WantedAct from './acts/WantedAct';
 import QrAct from './acts/QrAct';
 import AnimAct from './acts/AnimAct';
+import BouwQuizIntro from './acts/BouwQuizIntro';
 import { onPlayers, type Player } from '../net';
 
 type Step = 'cue' | 'play' | 'gift';
@@ -283,6 +284,16 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
     } else if (step === 'gift') go(idx + 1);
   }, [step, idx, go, act.kind, afterPlay, poemReady, editMode]);
 
+  // navigatie-pijlen volgen dezelfde volgorde als de Verder-knoppen, dus ook via het cadeau-moment
+  const navNext = useCallback(() => {
+    if (step === 'gift') go(idx + 1);
+    else afterPlay();
+  }, [step, go, idx, afterPlay]);
+  const navPrev = useCallback(() => {
+    if (step === 'gift') go(idx, act.skipCue ? 'play' : 'cue');
+    else go(idx - 1, plan[idx - 1]?.gift ? 'gift' : undefined);
+  }, [step, go, idx, act, plan]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -297,13 +308,12 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
           next();
         }
       } else if (e.key === 'ArrowRight') {
-        if (step === 'play') afterPlay();
-        else go(idx + 1);
-      } else if (e.key === 'ArrowLeft') go(idx - 1);
+        navNext();
+      } else if (e.key === 'ArrowLeft') navPrev();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [step, next, afterPlay, go, idx, editing, hold]);
+  }, [step, next, afterPlay, go, idx, editing, hold, navNext, navPrev]);
 
   // automatisch door na het voorlezen-scherm / cadeau-moment
   const nextRef = useRef(next);
@@ -332,8 +342,8 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
   if (!loaded) return <div className="show-root" />;
 
   let body: JSX.Element;
-  if (shownStep === 'cue') body = <Cue key={key} act={act} onStart={editMode ? startTest : () => next()} locked={poemLocked} poemNo={plan.filter((a) => a.kind === 'poem').findIndex((a) => a.id === act.id) + 1} />;
-  else if (shownStep === 'gift') body = <GiftMoment key={key} act={act} onNext={next} />;
+  if (shownStep === 'cue') body = <Cue key={key} act={act} onStart={editMode ? startTest : () => next()} locked={poemLocked} poemNo={plan.filter((a) => a.kind === 'poem' || a.id === 'spook').findIndex((a) => a.id === act.id) + 1} />;
+  else if (shownStep === 'gift') body = <GiftMoment key={key} act={act} onNext={next} no={plan.filter((a) => a.gift).findIndex((a) => a.id === act.id) + 1} />;
   else if (shownStep === 'play' && act.kind === 'poem')
     body = (
       <div key={key} className="scene show-scene">
@@ -365,6 +375,9 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
         break;
       case 'song':
         body = <SongAct key={key} act={act} {...common} />;
+        break;
+      case 'bouwquiz':
+        body = <BouwQuizIntro key={key} act={act} {...common} />;
         break;
       case 'anim':
         body = <AnimAct key={key} act={act} {...common} />;
@@ -407,8 +420,8 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
       )}
       {!editMode && (
         <div className="show-nav">
-          <button onClick={() => go(idx - 1)} disabled={idx === 0} title="Vorige pagina (←)" aria-label="Vorige">◀</button>
-          <button onClick={() => (step === 'play' ? afterPlay() : go(idx + 1))} disabled={idx >= plan.length - 1 && step !== 'play'} title="Volgende pagina (→)" aria-label="Volgende">▶</button>
+          <button onClick={navPrev} disabled={idx === 0 && step !== 'gift'} title="Vorige pagina (←)" aria-label="Vorige">◀</button>
+          <button onClick={navNext} disabled={idx >= plan.length - 1 && step !== 'play'} title="Volgende pagina (→)" aria-label="Volgende">▶</button>
           <button onClick={goHome} className={homeAsk ? 'home-ask' : ''} title="Terug naar het begin (klik twee keer)" aria-label="Home">{homeAsk ? '?' : '🏠'}</button>
         </div>
       )}
@@ -457,7 +470,7 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
                   {touched && <span className="rail-dot" title="Aangepast">●</span>}
                   <span className="rail-emoji">{a.emoji}</span>
                   <span className="rail-title">{a.title}</span>
-                  <span className="rail-kind">{{ poem: 'gedicht', qr: 'QR-code', wanted: 'wanted', song: 'liedje', anim: 'animatie', vote: 'stemmen', quiz: 'quiz', tap: 'schuren', squash: 'spinnen', text: 'tekst', handel: 'veiling (live)', finale: 'finale' }[a.kind]}{a.gift ? ` · ${a.gift.emoji}` : ''}</span>
+                  <span className="rail-kind">{{ poem: 'gedicht', bouwquiz: 'quiz-intro', qr: 'QR-code', wanted: 'wanted', song: 'liedje', anim: 'animatie', vote: 'stemmen', quiz: 'quiz', tap: 'schuren', squash: 'spinnen', text: 'tekst', handel: 'veiling (live)', finale: 'finale' }[a.kind]}{a.gift ? ` · ${a.gift.emoji}` : ''}</span>
                 </div>
               );
             })}

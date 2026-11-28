@@ -171,12 +171,12 @@ export default function EditPanel({ act, ver, testing, onEdit, onReset, onResetL
       </label>
       <label className="ep-fld">
         <span>Cadeau (naam; leeg = geen cadeau-moment)</span>
-        <input key={k} defaultValue={act.gift?.naam ?? ''} onBlur={(e) => onEdit({ gift: e.target.value.trim() ? { naam: e.target.value.trim(), emoji: act.gift?.emoji ?? '🎁' } : null })} />
+        <input key={k} defaultValue={act.gift?.naam ?? ''} onBlur={(e) => onEdit({ gift: e.target.value.trim() ? { ...act.gift, naam: e.target.value.trim(), emoji: act.gift?.emoji ?? '🎁' } : null })} />
       </label>
       {act.gift && (
         <label className="ep-fld">
           <span>Cadeau-emoji</span>
-          <input key={k} defaultValue={act.gift.emoji} onBlur={(e) => onEdit({ gift: { naam: act.gift?.naam ?? '', emoji: e.target.value } })} />
+          <input key={k} defaultValue={act.gift.emoji} onBlur={(e) => onEdit({ gift: { ...act.gift, naam: act.gift?.naam ?? '', emoji: e.target.value } })} />
         </label>
       )}
 
