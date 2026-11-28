@@ -90,7 +90,7 @@ export default function AnimAct({ act, onDone }: ActProps<'anim'>) {
   const { preview } = useContext(EditCtx);
   useEffect(() => {
     if (preview) return;
-    pushAct({ id: act.id, kind: 'wait', title: act.title, text: act.variant === 'ghost' ? '👻 Luister naar het gedicht…' : '🧦 Luister naar het gedicht…' });
+    pushAct({ id: act.id, kind: 'wait', title: act.variant === 'ghost' ? 'Willem leest gedicht voor' : act.title, text: act.variant === 'ghost' ? '' : '🧦 Luister naar het gedicht…' });
     if (act.variant === 'ghost') sfx.boing();
   }, [act.id, act.title, act.variant]);
   useSpaceNext(onDone, !preview);

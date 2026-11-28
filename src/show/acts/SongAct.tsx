@@ -14,7 +14,7 @@ import type { ActProps } from './types';
 type Ans = [number | null, number | null];
 
 /** Liedje raden: iTunes-preview speelt af, telefoons raden titel én artiest. */
-export default function SongAct({ act, players, onDone, addPoints }: ActProps<'song'>) {
+export default function SongAct({ act, players, onDone, addPoints, addCorrect }: ActProps<'song'>) {
   const { preview } = useContext(EditCtx);
   const [phase, setPhase] = useState<'ask' | 'reveal'>('ask');
   const [answers, setAnswers] = useState<Record<string, { name: string; a: Ans }>>({});
@@ -86,6 +86,7 @@ export default function SongAct({ act, players, onDone, addPoints }: ActProps<'s
     for (const { name, a } of Object.values(answers)) {
       const pts = (a[0] === act.titleCorrect ? 100 : 0) + (a[1] === act.artistCorrect ? 100 : 0);
       if (pts) {
+        addCorrect(name, pts / 100);
         addPoints(name, pts);
         any = true;
       }

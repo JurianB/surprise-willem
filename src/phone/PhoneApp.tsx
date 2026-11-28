@@ -92,6 +92,18 @@ export default function PhoneApp() {
       }
       return n;
     });
+  // tv terug naar de homepage: score op de telefoon wissen
+  useEffect(() => {
+    if (!state.resetAt) return;
+    try {
+      if (localStorage.getItem('willem-ph-reset') === String(state.resetAt)) return;
+      localStorage.setItem('willem-ph-reset', String(state.resetAt));
+      localStorage.removeItem('willem-ph-res');
+    } catch {
+      /* geen opslag */
+    }
+    setResults({});
+  }, [state.resetAt]);
   const scoreRight = Object.values(results).reduce((a, [r]) => a + r, 0);
   const scoreOf = Object.values(results).reduce((a, [, o]) => a + o, 0);
 
@@ -234,8 +246,8 @@ export default function PhoneApp() {
 
         {!joined ? (
           <div className="ph-card">
-            <div className="ph-name">Doe mee met de veiling</div>
-            <p className="ph-sub">Maak een selfie en vul je naam in: dan zie je jezelf straks op de tv als je biedt!</p>
+            <div className="ph-name">Doe mee met Willems Surprise</div>
+            <p className="ph-sub">Maak een selfie en vul je naam in: dan zie je jezelf straks op de tv als je meespeelt!</p>
             <input
               ref={fileRef}
               type="file"
@@ -314,20 +326,30 @@ export default function PhoneApp() {
         ) : state.phase === 'poem' ? (
           <div className="ph-card">
             <div className="ph-emoji">📜</div>
-            <div className="ph-name">Gedicht pagina {state.page}</div>
-            <p className="ph-sub">Luister goed, Willem krijgt een gedicht!</p>
+            <div className="ph-name">Willem leest gedicht voor</div>
           </div>
         ) : state.phase === 'result' ? (
           <div className="ph-card">
-            <div className="ph-emoji">🎉</div>
-            <div className="ph-name">{state.text}</div>
+            {state.winner ? (
+              <>
+                <div className="ph-win-photo">{state.winner.photo ? <img src={state.winner.photo} alt="" /> : <span>{state.winner.emoji ?? '🎉'}</span>}</div>
+                <div className="ph-name">{state.winner.name}</div>
+                <div className="ph-price">€{state.winner.amount}</div>
+                <p className="ph-sub">Gewonnen!</p>
+              </>
+            ) : (
+              <>
+                <div className="ph-emoji">🎉</div>
+                <div className="ph-name">{state.text}</div>
+              </>
+            )}
             <p className="ph-sub">De volgende veiling begint zo.</p>
           </div>
         ) : (
           <div className="ph-card">
             <div className="ph-emoji">⏳</div>
-            <div className="ph-name">Willem is even bezig…</div>
-            <p className="ph-sub">Zodra er een veiling start, kun je hier meebieden.</p>
+            <div className="ph-name">Even wachten…</div>
+            <p className="ph-sub">Zodra het volgende onderdeel start, kun je hier meedoen.</p>
           </div>
         )}
       </div>

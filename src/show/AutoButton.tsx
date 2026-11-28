@@ -19,7 +19,7 @@ export default function AutoButton({ seconds = 10, onDone, children }: { seconds
   }, [seconds]);
   return (
     <button className="big-btn auto-btn" disabled aria-label="Automatisch verder">
-      <span className="auto-fill" style={{ width: `${p * 100}%` }} />
+      <span className="auto-fill" style={{ animationDuration: `${seconds}s` }} />
       <span className="auto-label">
         {children} <small>over {Math.max(0, Math.ceil((1 - p) * seconds))}s</small>
       </span>

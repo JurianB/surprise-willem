@@ -20,14 +20,15 @@ import SongAct from './acts/SongAct';
 import WantedAct from './acts/WantedAct';
 import QrAct from './acts/QrAct';
 import AnimAct from './acts/AnimAct';
+import WinnersAct from './acts/WinnersAct';
 import BouwQuizIntro from './acts/BouwQuizIntro';
-import { onPlayers, type Player } from '../net';
+import { markReset, onPlayers, postState, type Player } from '../net';
 
 type Step = 'cue' | 'play' | 'gift';
 
 // Huidige pagina bewaren zodat een refresh de show op dezelfde plek hervat.
 const POS_KEY = 'willem-show-pos';
-interface SavedPos { actId: string; step: Step; scores: Record<string, number>; budget: number }
+interface SavedPos { actId: string; step: Step; scores: Record<string, number>; budget: number; corrects?: Record<string, number> }
 function readPos(): SavedPos | null {
   try {
     const raw = localStorage.getItem(POS_KEY);
@@ -85,6 +86,7 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
   const [step, setStep] = useState<Step>(plan[startIdx]?.skipCue && !editMode ? 'play' : 'cue');
   const [all, setAll] = useState<Player[]>([]);
   const [scores, setScores] = useState<Record<string, number>>({});
+  const [corrects, setCorrects] = useState<Record<string, number>>({});
   const [budget, setBudget] = useState(0);
   const savedPos = useRef<SavedPos | null>(startAt === 0 ? readPos() : null);
   const [homeAsk, setHomeAsk] = useState(false);
@@ -130,6 +132,7 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
     setIdx(i);
     setStep(sp.step === 'gift' && !a.gift ? 'play' : a.skipCue && sp.step === 'cue' ? 'play' : sp.step);
     setScores(sp.scores ?? {});
+    setCorrects(sp.corrects ?? {});
     setBudget(sp.budget ?? 0);
     setRound((r) => r + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -137,11 +140,11 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
   useEffect(() => {
     if (!loaded || savedPos.current || !act) return;
     try {
-      localStorage.setItem(POS_KEY, JSON.stringify({ actId: act.id, step, scores, budget } satisfies SavedPos));
+      localStorage.setItem(POS_KEY, JSON.stringify({ actId: act.id, step, scores, budget, corrects } satisfies SavedPos));
     } catch {
       /* negeren */
     }
-  }, [loaded, act, step, scores, budget]);
+  }, [loaded, act, step, scores, budget, corrects]);
   const goHome = () => {
     if (!homeAsk) {
       setHomeAsk(true);
@@ -151,7 +154,10 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
     setHomeAsk(false);
     clearPos();
     setScores({});
+    setCorrects({});
     setBudget(0);
+    markReset();
+    postState({ phase: 'idle' });
     go(0);
   };
   const editing = editMode && !testing;
@@ -231,6 +237,9 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
   const addPoints = useCallback((name: string, pts: number) => {
     setScores((s) => ({ ...s, [name]: (s[name] ?? 0) + pts }));
   }, []);
+  const addCorrect = useCallback((name: string, n = 1) => {
+    setCorrects((c) => ({ ...c, [name]: (c[name] ?? 0) + n }));
+  }, []);
   const addBudget = useCallback((d: number) => setBudget((b) => b + d), []);
 
   const go = useCallback((i: number, st?: Step) => {
@@ -252,6 +261,7 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
       return;
     }
     if (idx >= plan.length - 1) {
+      markReset();
       onExit();
       return;
     }
@@ -337,7 +347,7 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
   }, [step, idx, round, editMode, loaded, flow.cue, flow.gift, flow.cueSeconds, flow.giftSeconds]);
 
   const key = `${act.id}-${round}`;
-  const common = { players, onDone: onActDone, addPoints };
+  const common = { players, onDone: onActDone, addPoints, addCorrect };
 
   if (!loaded) return <div className="show-root" />;
 
@@ -375,6 +385,9 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
         break;
       case 'song':
         body = <SongAct key={key} act={act} {...common} />;
+        break;
+      case 'winners':
+        body = <WinnersAct key={key} act={act} {...common} onDone={afterPlay} scores={scores} corrects={corrects} />;
         break;
       case 'bouwquiz':
         body = <BouwQuizIntro key={key} act={act} {...common} />;
@@ -470,7 +483,7 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
                   {touched && <span className="rail-dot" title="Aangepast">●</span>}
                   <span className="rail-emoji">{a.emoji}</span>
                   <span className="rail-title">{a.title}</span>
-                  <span className="rail-kind">{{ poem: 'gedicht', bouwquiz: 'quiz-intro', qr: 'QR-code', wanted: 'wanted', song: 'liedje', anim: 'animatie', vote: 'stemmen', quiz: 'quiz', tap: 'schuren', squash: 'spinnen', text: 'tekst', handel: 'veiling (live)', finale: 'finale' }[a.kind]}{a.gift ? ` · ${a.gift.emoji}` : ''}</span>
+                  <span className="rail-kind">{{ poem: 'gedicht', bouwquiz: 'quiz-intro', winners: 'slotpagina', qr: 'QR-code', wanted: 'wanted', song: 'liedje', anim: 'animatie', vote: 'stemmen', quiz: 'quiz', tap: 'schuren', squash: 'spinnen', text: 'tekst', handel: 'veiling (live)', finale: 'finale' }[a.kind]}{a.gift ? ` · ${a.gift.emoji}` : ''}</span>
                 </div>
               );
             })}

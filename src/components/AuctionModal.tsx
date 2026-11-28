@@ -178,7 +178,7 @@ export default function AuctionModal({ item, onClose }: Props) {
     }
     const profit = price - item.inkoop;
     setResult({ kind: 'sold', price, profit, buyer, buyerAvatar: bids[0]?.avatar, history: historyRef.current });
-    postState({ phase: 'result', text: `Verkocht aan ${buyer} voor €${price}!` });
+    postState({ phase: 'result', text: `Verkocht aan ${buyer} voor €${price}!`, winner: { name: buyer, photo: bids[0]?.avatar.photo, emoji: bids[0]?.avatar.emoji, amount: price } });
     if (profit > 0) {
       sfx.kaching();
       burst(0.5, 0.5);

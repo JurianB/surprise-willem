@@ -1,6 +1,6 @@
 // Client-kant van de "bied mee met je telefoon"-functie (praat met server/bidServer.ts).
 
-export type ActKind = 'wait' | 'quiz' | 'vote' | 'tap' | 'text' | 'gift' | 'rub' | 'squash' | 'song';
+export type ActKind = 'wait' | 'quiz' | 'vote' | 'tap' | 'text' | 'gift' | 'rub' | 'squash' | 'song' | 'winners';
 
 /** Wat een telefoon te zien krijgt tijdens een onderdeel van de show. */
 export interface ActPublic {
@@ -21,6 +21,9 @@ export interface ActPublic {
   /** Liedje raden: meerdere vragen onder elkaar (titel, artiest). Antwoord: { g, i }. */
   questions?: Array<{ q: string; options: string[] }>;
   corrects?: number[];
+  /** Slotpagina: beste meespelers en de punten van iedereen (naam → punten, aflopend). */
+  winners?: Array<{ name: string; photo?: string }>;
+  ranking?: Array<[string, number]>;
 }
 
 export interface ActMessage {
@@ -44,6 +47,10 @@ export interface PublicState {
   used?: Record<string, number>;
   text?: string;
   page?: number;
+  /** Tijdstip waarop de tv naar de homepage terugging: telefoons wissen dan hun score. */
+  resetAt?: number;
+  /** Winnaar van de veiling: foto (of emoji) en bedrag, voor op alle telefoons. */
+  winner?: { name: string; photo?: string; emoji?: string; amount: number };
 }
 
 export interface IncomingBid {
@@ -137,7 +144,14 @@ export function onState(cb: Listener<PublicState>): () => void {
   };
 }
 
+let resetStamp: number | undefined;
+/** Nieuwe ronde/terug naar het begin: alle volgende statussen dragen een nieuw stempel, zodat telefoons hun score wissen. */
+export function markReset(): void {
+  resetStamp = Date.now();
+}
+
 export function postState(state: PublicState): void {
+  if (resetStamp && !state.resetAt) state = { ...state, resetAt: resetStamp };
   fetch('/api/state', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

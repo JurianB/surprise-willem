@@ -72,6 +72,7 @@ export type Act = Base &
     | { kind: 'text'; prompt: string; maxLines: number; examples?: string[] }
     | { kind: 'handel'; pitchSeconds?: number; intro?: string[] }
     | { kind: 'finale' }
+    | { kind: 'winners' }
   );
 
 export const PLAN: Act[] = [
@@ -90,10 +91,10 @@ export const PLAN: Act[] = [
   {
     id: 'wanted', nr: 2, title: 'Gezocht in heel Nederland!', emoji: '🕵️', seconds: 25, piet: PIETEN.belasting, skipCue: true,
     line: 'Willem wordt gezocht! Maar waarvoor? Kies op je telefoon!',
-    cue: '(Geen gedicht: de vraag staat meteen op het scherm)', art: 'poster', kind: 'quiz', poster: true,
+    cue: '(Geen gedicht: de vraag staat meteen op het scherm)', art: 'poster', kind: 'vote', poster: true,
     question: 'Waarom wordt Willem gezocht?',
     options: ['🔧 Hij heeft Nina’s schuurmachine ingepikt', '💰 Onverklaarbare inkomsten uit een illegale handel op Marktplaats', '🕷️ Hij is op de vlucht voor de spinnen uit de kruipruimte', '👖 Hij liet zijn broek zakken op de kermis'],
-    correct: 1, explain: 'Onverklaarbare inkomsten! Belastingpiet zag het meteen 🕵️',
+    reveal: '',
   },
   {
     id: 'wanted-gedicht', nr: 3, title: 'Onverklaarbare inkomsten', emoji: '📜', seconds: 0, piet: PIETEN.belasting,
@@ -184,7 +185,7 @@ export const PLAN: Act[] = [
     line: 'Spreekt u de bouwtaal? Stem op je telefoon!',
     cue: '(Geen gedicht: de vraag staat meteen op het scherm)', art: 'house', kind: 'vote', studio: true,
     question: 'Wat is een bouwturk?', options: ['Iemand die zelf zijn huis verbouwt', 'Een bouwvakker die alles aanpakt', 'Een soort bouwkraan', 'Een stoere tegelzetter'],
-    reveal: 'De kamer heeft gesproken! 🧱',
+    reveal: '',
   },
   {
     id: 'muurvarken-intro', nr: 14, title: 'Het muurvarken', emoji: '🐷', seconds: 0, piet: PIETEN.boekhoud, skipCue: true,
@@ -200,7 +201,7 @@ export const PLAN: Act[] = [
     id: 'muurvarken', nr: 15, title: 'Wat is een muurvarken?', emoji: '🐷', seconds: 25, piet: PIETEN.boekhoud, skipCue: true,
     line: 'Wat is een muurvarken? Stem op je telefoon!',
     cue: '(Geen gedicht: de vraag staat meteen op het scherm)', art: 'house', kind: 'quiz', studio: true,
-    question: 'Wat is een muurvarken?', options: ['Iemand uit Polen die muren stuct', 'Een spaarvarken voor in de muur', 'Een soort bouwkraan', 'Een loopjongen'], correct: 0,
+    question: 'Wat is een muurvarken?', options: ['Een pool die muren stuct', 'Een spaarvarken voor in de muur', 'Een soort bouwkraan', 'Een loopjongen'], correct: 0,
     explain: 'Een muurvarken heet ook wel een ‘stucpool’ 🧱',
   },
   {
@@ -235,7 +236,11 @@ export const PLAN: Act[] = [
     id: 'finale', nr: 19, title: 'Tot volgend jaar!', emoji: '🎉', seconds: 40, piet: PIETEN.ict,
     line: 'Het is nu klaar! Geniet van de avond en je cadeautjes!',
     cue: 'Willem, ik hou je niet meer voor de gek, het is nu klaar,', art: 'party', kind: 'finale',
+  },  {
+    id: 'slot', nr: 20, title: 'De beste meespeler', emoji: '🏆', seconds: 0, piet: PIETEN.ict, skipCue: true,
+    line: 'En de winnaar is…', cue: '(Slotpagina: de uitslag staat meteen op het scherm)', art: 'party', kind: 'winners',
   },
+
 ];
 
 /** Bouwbudget (winst uit de veilingen) waarbij de Rubensstraat klaar is. */

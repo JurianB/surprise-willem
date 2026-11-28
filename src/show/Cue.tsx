@@ -10,7 +10,7 @@ export default function Cue({ act, onStart, poemNo = 1, locked = false }: { act:
   const { editing } = useContext(EditCtx);
   const poem = act.kind === 'poem';
   useEffect(() => {
-    pushAct({ id: `${act.id}-cue`, kind: 'wait', title: act.title, text: 'Luister naar het gedicht 📜' });
+    pushAct({ id: `${act.id}-cue`, kind: 'wait', title: poem ? 'Willem leest gedicht voor' : act.title, text: poem ? '' : 'Luister naar het gedicht 📜' });
   }, [act.id, act.title]);
 
   if (poem) {

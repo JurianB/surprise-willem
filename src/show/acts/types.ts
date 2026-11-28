@@ -7,4 +7,6 @@ export interface ActProps<K extends Act['kind']> {
   players: Player[];
   onDone: () => void;
   addPoints: (name: string, pts: number) => void;
+  /** Stiekem bijhouden hoeveel goede antwoorden iemand geeft (voor de slotpagina). */
+  addCorrect: (name: string, n?: number) => void;
 }

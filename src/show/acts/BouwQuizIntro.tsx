@@ -19,7 +19,7 @@ export default function BouwQuizIntro({ act, onDone }: ActProps<'bouwquiz'>) {
 
   useEffect(() => {
     if (timed) {
-      pushAct({ id: act.id, kind: 'vote', title: act.title, question: 'Kijk naar de tv! 📺', options: [], locked: true });
+      pushAct({ id: act.id, kind: 'wait', title: 'Willem leest gedicht voor', text: '' });
       return;
     }
     pushAct({ id: act.id, kind: 'vote', title: act.title, question: 'Kijk naar de tv! 📺', options: [], locked: true });

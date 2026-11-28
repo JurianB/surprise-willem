@@ -296,6 +296,32 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
       </div>
     );
   }
+  if (act.kind === 'winners') {
+    const ws = act.winners ?? [];
+    const rank = act.ranking ?? [];
+    const mine = rank.findIndex(([n]) => n.toLowerCase() === name.toLowerCase());
+    const iWon = ws.some((w) => w.name.toLowerCase() === name.toLowerCase());
+    return (
+      <div className="ph-card ph-final">
+        <div className="ph-name">{iWon ? '🏆 Jij bent de beste meespeler!' : ws.length ? `🏆 Beste meespeler${ws.length > 1 ? 's' : ''}` : '🎉 Bedankt voor het meespelen!'}</div>
+        <div className="ph-final-faces">
+          {ws.map((w) => (
+            <div key={w.name} className="ph-final-face">
+              <div className="ph-win-photo small">{w.photo ? <img src={w.photo} alt="" /> : <span>🏆</span>}</div>
+              <b>{w.name}</b>
+            </div>
+          ))}
+        </div>
+        {mine >= 0 && (
+          <div className="ph-final-me">
+            <div className="ph-label">Jouw score</div>
+            <div className="ph-price">{rank[mine][1]} punten</div>
+            <p className="ph-sub">Plek {mine + 1} van {rank.length}</p>
+          </div>
+        )}
+      </div>
+    );
+  }
   if (act.kind === 'gift') {
     return (
       <div className="ph-card">
@@ -311,7 +337,7 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
       <div className="ph-card">
         <div className="ph-emoji">📜</div>
         <div className="ph-name">{act.title}</div>
-        <p className="ph-sub">{act.text ?? 'Even luisteren…'}</p>
+        {act.text !== '' && <p className="ph-sub">{act.text ?? 'Even luisteren…'}</p>}
       </div>
     );
   }

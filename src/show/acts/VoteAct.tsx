@@ -17,6 +17,7 @@ export function Poster(_: { reveal?: boolean }) {
       <div className="wanted-photo">
         <img src="./photos/willem-shades.jpg" alt="" onError={(e) => ((e.currentTarget.style.display = 'none'), undefined)} />
         <span>😎</span>
+        <div className="police-lights" aria-hidden><i className="red" /><i className="blue" /></div>
       </div>
       <div className="wanted-name">WILLEM</div>
     </motion.div>
@@ -90,7 +91,7 @@ export default function VoteAct({ act, players, onDone }: ActProps<'vote'>) {
           <motion.div key={o} initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.12 }} className={`opt-row ${phase === 'reveal' && counts[i] === max && max > 0 ? 'win' : ''}`}>
             <div className="opt-label">{o}</div>
             <div className="opt-bar">
-              <motion.div animate={{ width: `${(counts[i] / max) * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} />
+              <div className="opt-fill" style={{ transform: `scaleX(${Math.max(0.02, counts[i] / max)})` }} />
             </div>
             <div className="opt-count">{counts[i]}</div>
           </motion.div>

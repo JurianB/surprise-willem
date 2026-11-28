@@ -5,7 +5,16 @@
     },
     "wanted": {
       "title": "Gezocht in heel Nederland!",
-      "question": "Waarom denk jij dat Willem wordt gezocht?"
+      "question": "Waarom denk jij dat Willem wordt gezocht?",
+      "options": [
+        "🐶 Hij is Bowie vergeten uit te laten",
+        "😈 Hij geeft Nina de schuld als hij of Maarten iets verkeerd hebben gedaan",
+        "💰 Onverklaarbare inkomsten uit een illegale handel op Marktplaats",
+        "🛠️ Hij heeft bij de HCI iets gestolen",
+        "🎟️ Hij heeft te laat zijn Sinterklaas lootje getrokken",
+        "💩 Hij is vergeten de WC door te trekken in het nieuwe huis"
+      ],
+      "explain": ""
     },
     "intro": {
       "step3": "Doe gezellig mee!",
@@ -61,7 +70,7 @@
         "Een spaarvarken voor in de muur",
         "Een soort bouwmateriaal",
         "Een ton stinkend cement",
-        "Iemand uit Polen die muren stuct",
+        "Een pool die muren stuct",
         "Een stevige lunch voor een klusdag",
         "Een bruine troffel"
       ]
@@ -177,7 +186,8 @@
     "bouwturk-gedicht",
     "sokken",
     "strafregels",
-    "finale"
+    "finale",
+    "slot"
   ],
   "text": {
     "wanted": {
@@ -189,6 +199,9 @@
   "hidden": [
     "intro-gedicht",
     "schuur-gedicht",
-    "muurvarken-gedicht"
+    "muurvarken-gedicht",
+    "sokken",
+    "strafregels",
+    "finale"
   ]
 }

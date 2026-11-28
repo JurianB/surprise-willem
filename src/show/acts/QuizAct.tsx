@@ -19,7 +19,7 @@ interface Ans {
   ms: number;
 }
 
-export default function QuizAct({ act, players, onDone, addPoints }: ActProps<'quiz'>) {
+export default function QuizAct({ act, players, onDone, addPoints, addCorrect }: ActProps<'quiz'>) {
   const { preview } = useContext(EditCtx);
   const [phase, setPhase] = useState<'ask' | 'reveal'>('ask');
   const [answers, setAnswers] = useState<Record<string, Ans>>({});
@@ -70,6 +70,7 @@ export default function QuizAct({ act, players, onDone, addPoints }: ActProps<'q
     pushAct({ id: act.id, kind: 'quiz', title: act.title, question: act.question, options: act.options, correct: act.correct, locked: true });
     const right = Object.values(answers).filter((a) => a.i === act.correct);
     // 100 punten voor goed, plus snelheidsbonus
+    for (const a of right) addCorrect(a.name);
     for (const a of right) addPoints(a.name, 100 + Math.max(0, Math.round((act.seconds * 1000 - a.ms) / 200)));
     if (right.length > 0) {
       sfx.fanfare();
@@ -117,7 +118,7 @@ export default function QuizAct({ act, players, onDone, addPoints }: ActProps<'q
               <span className="opt-letter">{optLetter(i)}</span> {o}
             </div>
             <div className="opt-bar">
-              <motion.div animate={{ width: `${(counts[i] / max) * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} />
+              <div className="opt-fill" style={{ transform: `scaleX(${Math.max(0.02, counts[i] / max)})` }} />
             </div>
             <div className="opt-count">{counts[i]}</div>
           </motion.div>
