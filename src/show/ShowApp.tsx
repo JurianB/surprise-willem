@@ -47,6 +47,11 @@ export function clearPos(): void {
 /** Zolang een gedichtscherm staat, is Verder pas na zoveel seconden beschikbaar. */
 const POEM_LOCK_SECONDS = 10;
 
+const KIND_LABEL: Partial<Record<Act['kind'], string>> = {
+  qr: 'Aanmelden', wanted: 'Wanted', vote: 'Stemmen', quiz: 'Quiz', song: 'Liedje raden', tap: 'Minigame', squash: 'Minigame', text: 'Tips/antwoorden',
+  handel: 'Veiling', anim: 'Animatie', bouwquiz: 'Bouwquiz', finale: 'Finale', winners: 'Uitslag',
+};
+
 /** De show: voorlezen → onderdeel → cadeau, voor elk van de schermen uit het gedicht. Gedichtschermen zijn alleen een leesmoment. */
 export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditExit }: { onExit: () => void; startAt?: number; editMode?: boolean; onEditExit?: () => void }) {
   // teksten, instellingen en posities komen uit config/show.json (het project is leidend, niet de browser)
@@ -248,7 +253,7 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
     setTesting(false);
     setEditView(plan[ni]?.skipCue ? 'play' : 'cue');
     setHold(false);
-    setStep(st ?? (plan[ni]?.skipCue && !editMode ? 'play' : 'cue'));
+    setStep(st ?? (plan[ni]?.skipCue && !editMode && plan[ni]?.kind !== 'poem' ? 'play' : 'cue'));
     setRound((r) => r + 1);
   }, [plan, editMode]);
 
@@ -275,6 +280,11 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
     else afterPlay();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow.result, editMode, afterPlay]);
+
+  // een gedicht heeft alleen een voorleesscherm: nooit op 'play' blijven staan (bv. na een herstelde positie)
+  useEffect(() => {
+    if (!editMode && act.kind === 'poem' && step === 'play') setStep('cue');
+  }, [editMode, act.kind, step]);
 
   // gedichtscherm: de Verder-knop (en spatie) werken pas na 10 seconden, zodat er echt voorgelezen wordt
   const [poemReady, setPoemReady] = useState(false);
@@ -354,6 +364,8 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
   let body: JSX.Element;
   if (shownStep === 'cue') body = <Cue key={key} act={act} onStart={editMode ? startTest : () => next()} locked={poemLocked} poemNo={plan.filter((a) => a.kind === 'poem' || a.id === 'spook').findIndex((a) => a.id === act.id) + 1} />;
   else if (shownStep === 'gift') body = <GiftMoment key={key} act={act} onNext={next} no={plan.filter((a) => a.gift).findIndex((a) => a.id === act.id) + 1} />;
+  else if (shownStep === 'play' && act.kind === 'poem' && !editing)
+    body = <div key={key} className="scene show-scene" />; // wordt meteen naar het voorleesscherm gezet
   else if (shownStep === 'play' && act.kind === 'poem')
     body = (
       <div key={key} className="scene show-scene">
@@ -423,11 +435,16 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
       {!editMode && act.kind !== 'finale' && act.kind !== 'qr' && !(act.kind === 'handel' && shownStep === 'play') && (
         <div className="show-hud">
           <div className="show-pills">
-            {plan.map((a, i) => (
-              <button key={a.id} className={`pill ${i === idx ? 'on' : i < idx ? 'done' : ''}`} onClick={() => go(i)} title={a.title}>
-                {a.nr}
-              </button>
-            ))}
+            {plan.map((a, i) => {
+              // nummer = werkelijke plek in de flow; de titel zegt wat er op dat scherm gebeurt
+              const poemNo = plan.filter((x) => x.kind === 'poem' || x.id === 'spook').findIndex((x) => x.id === a.id) + 1;
+              const label = a.kind === 'poem' ? `Lees gedicht ${poemNo} voor: ${a.title}` : a.id === 'spook' ? `Lees gedicht ${poemNo} voor + ${a.title}` : `${KIND_LABEL[a.kind] ? `${KIND_LABEL[a.kind]}: ` : ''}${a.title}`;
+              return (
+                <button key={a.id} className={`pill ${i === idx ? 'on' : i < idx ? 'done' : ''}`} onClick={() => go(i)} title={`${i + 1}. ${label}`}>
+                  {i + 1}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

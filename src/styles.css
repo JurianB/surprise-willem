@@ -1778,3 +1778,62 @@ label.ph-selfie{cursor:pointer}
 .ph-privacy{font-size:13px;line-height:1.35;opacity:.7;text-align:center;margin:2px 6px 10px}
 /* slotkaart telefoon: score op één regel */
 .ph-final-me .ph-price{font-size:clamp(34px,11vw,52px);white-space:nowrap}
+/* veiling zonder QR-kolom: ruimte naar prijs en biedingen */
+.auc-main{grid-template-columns:340px 1fr 640px;gap:40px}
+.auc-price{font-size:170px;white-space:nowrap}
+.auc-feed{gap:14px}
+.auc-feed-title{font-size:40px}
+.bid{font-size:42px;padding:10px 22px;gap:18px}
+.bid .avatar{width:76px;height:76px;font-size:44px}
+
+/* schuren op de telefoon: willekeurige vorm per plank + teamkaart */
+.ph-rub-text{position:absolute;left:0;right:0;bottom:8px;top:auto;font-size:22px;z-index:2}
+.ph-rub-tool{z-index:3}
+.ph-chip{display:inline-block;margin-left:10px;padding:2px 12px;border-radius:20px;font-size:.55em;font-weight:800;color:#fff;vertical-align:middle;background:#ff7a00}
+.ph-chip.t1{background:#2b9fd6}
+.ph-team{align-items:center;justify-content:center;min-height:380px;border-color:#ff7a00}
+.ph-team.t1{border-color:#2b9fd6}
+.ph-team-kicker{font-size:26px;font-weight:700;opacity:.8}
+.ph-team-name{font-size:clamp(40px,13vw,62px);font-weight:900;line-height:1.05;color:#e8630a}
+.ph-team.t1 .ph-team-name{color:#1c86b8}
+.ph-team-emoji{font-size:90px;margin:6px 0}
+
+/* schuren (tv): teamintroductie */
+.tap-intro{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:30px}
+.tap-intro-kicker{font-size:60px;font-weight:900;text-shadow:0 5px 0 rgba(0,0,0,.35)}
+.tap-intro-teams{display:flex;gap:60px;justify-content:center;align-items:stretch}
+.tap-intro-team{width:700px;min-height:420px;background:rgba(14,8,34,.88);border-radius:34px;padding:28px 34px;text-align:center;box-shadow:0 0 0 6px #ff7a00,0 14px 40px rgba(0,0,0,.5)}
+.tap-intro-team.t1{box-shadow:0 0 0 6px #4cc9f0,0 14px 40px rgba(0,0,0,.5)}
+.tap-intro-name{font-size:72px;font-weight:900;margin-bottom:20px;color:#ffb066}
+.tap-intro-team.t1 .tap-intro-name{color:#8fdcff}
+.tap-intro-faces{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.tap-intro-face{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:150px}
+.tap-intro-face em{font-style:normal;font-size:28px;font-weight:700;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* teamdraft: team-vakken links en rechts, spotlight in het midden */
+.tap-intro-teams{position:relative;gap:420px}
+.tap-intro-team{width:640px;min-height:440px}
+.tap-intro-face{max-width:120px}
+.tap-intro-face em{font-size:26px;max-width:120px}
+.tap-spot{position:absolute;left:50%;top:50%;width:380px;height:380px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.tap-spot-card{display:flex;flex-direction:column;align-items:center;gap:10px;will-change:transform,opacity}
+.tap-spot-card .sf-face{box-shadow:0 0 0 8px #ffd23f,0 0 80px 20px rgba(255,210,63,.55)}
+.tap-spot-card em{font-style:normal;font-size:50px;font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.4);max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tap-spot-hint{font-size:150px;font-weight:900;opacity:.35}
+
+
+/* notitieblok met tips + avatars (variant 'blok') */
+.blok-wrap{position:absolute;left:50%;margin-left:-690px;top:62px;width:1380px;height:1000px}
+.blok-scale{width:1380px;height:1000px;transform:scale(.93);transform-origin:50% 0}
+.blok-pad{position:relative;width:1380px;height:1000px;z-index:2;transform-origin:50% 50%}
+.blok-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.blok-head{position:absolute;left:0;top:20px;width:1352px;height:104px;display:flex;align-items:center;justify-content:space-between;padding:12px 56px 0 172px;color:#fff;box-sizing:border-box}
+.blok-title{font-size:56px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.blok-count{font-size:34px;font-weight:800;background:rgba(0,0,0,.25);padding:6px 22px;border-radius:999px}
+.blok-empty{position:absolute;left:172px;right:36px;top:128px;height:36px;box-sizing:border-box;padding-bottom:3px;display:flex;align-items:flex-end;font-size:27px;line-height:30px;font-weight:700;color:#1d2a6b;opacity:.45;font-family:'Segoe Print','Comic Sans MS',cursive;white-space:nowrap;overflow:hidden}
+.blok-row{position:absolute;left:0;width:1352px;height:36px;display:flex;align-items:flex-end;padding-bottom:3px;box-sizing:border-box}
+.blok-face{position:absolute;left:96px;bottom:2px;width:32px;height:32px;display:block}
+.blok-name{position:absolute;left:172px;width:180px;bottom:3px;font-size:27px;line-height:30px;font-weight:900;font-family:'Segoe Print','Comic Sans MS',cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blok-text{position:absolute;left:360px;right:36px;bottom:3px;font-size:27px;line-height:30px;font-weight:700;color:#1d2a6b;font-family:'Segoe Print','Comic Sans MS',cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.ph-count{font-size:13px;font-weight:700;opacity:.6;text-align:center;margin:-4px 0 8px}

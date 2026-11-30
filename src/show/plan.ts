@@ -69,7 +69,7 @@ export type Act = Base &
     | { kind: 'quiz'; intro?: string; poster?: boolean; question: string; options: string[]; correct: number; explain: string; audio?: string; studio?: boolean }
     | { kind: 'tap'; mode: 'versus' | 'coop'; teams: string[]; handicap?: number[]; goal?: number; prompt: string; song?: string; audio?: string }
     | { kind: 'squash'; prompt: string; maxSpiders: number }
-    | { kind: 'text'; prompt: string; maxLines: number; examples?: string[] }
+    | { kind: 'text'; prompt: string; maxLines: number; examples?: string[]; /** 'blok': optionele tips op een notitieblok met avatars; zonder punten en vanzelf door na de tijd */ variant?: 'blok' }
     | { kind: 'handel'; pitchSeconds?: number; intro?: string[] }
     | { kind: 'finale' }
     | { kind: 'winners' }
@@ -209,6 +209,12 @@ export const PLAN: Act[] = [
     line: 'Een stucpool dus!',
     cue: 'Een muurvarken heet ook wel een ‘stucpool’ blijkt,', art: 'house', kind: 'poem',
     gift: { naam: 'cadeau 5', emoji: '🎁', text: 'Open cadeau 5' },
+  },
+  {
+    id: 'notitieblok', nr: 17, title: 'Het notitieblok', emoji: '📓', seconds: 30, piet: PIETEN.ict, skipCue: true,
+    line: 'Wat mag Willem niet (meer) vergeten? Stuur het in!',
+    cue: '(Geen gedicht: het notitieblok staat meteen op het scherm)', art: 'notebook', kind: 'text', variant: 'blok',
+    prompt: 'Wat mag Willem niet (meer) vergeten?', maxLines: 2,
   },
   {
     id: 'sokken', nr: 17, title: 'Happy Socks in het ziekenhuis', emoji: '🧦', seconds: 0, piet: PIETEN.ict, skipCue: true,

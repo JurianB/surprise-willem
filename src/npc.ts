@@ -15,9 +15,9 @@ export interface Bidder {
 const EMOJIS = ['🧔', '👩‍🦰', '👨‍🦲', '👵', '👴', '🧑‍🎤', '👩‍🔧', '🧑‍🚀', '🦸', '🧙', '🐻', '🦊', '🐸', '🐼'];
 const COLORS = ['#ff6b6b', '#ffd24a', '#4ad0ff', '#7dff6a', '#c77dff', '#ff9f43', '#2fd6a8'];
 
-// Nederlandse namen, uiteraard allemaal met een W.
+// Lekker oud-Hollandse namen (max 10 tekens, passen dus altijd op het scherm).
 const NAMES = [
-  'Wouter', 'Wilma', 'Wesley', 'Wendy', 'Wim', 'Walter', 'Wieke', 'Wout', 'Wiebe', 'Winnie', 'Wanda', 'Willy',
+  'Cornelis', 'Geertruida', 'Pieter', 'Hendrik', 'Trijntje', 'Jacobus', 'Aaltje', 'Gerrit', 'Neeltje', 'Klaas', 'Dirkje', 'Teunis',
 ];
 
 function hash(s: string): number {

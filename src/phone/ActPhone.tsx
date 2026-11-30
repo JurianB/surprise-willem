@@ -2,7 +2,13 @@ import { optLetter } from '../lib/optLetter';
 import { useEffect, useRef, useState } from 'react';
 import { sendAct, type ActPublic } from '../net';
 import { ping } from './ping';
+import { SHAPES, buildMask, clipToShape, drawShapeOverlay, randomShape } from './shapes';
 import SanderIcon from '../components/SanderIcon';
+
+// een plank is pas klaar als de hele vorm geschuurd is (1 = 100%)
+const PLANK_DONE = 1;
+const COLS = 30;
+const ROWS = 32;
 
 interface Props {
   act: ActPublic;
@@ -49,6 +55,12 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
   const [pct, setPct] = useState(0);
   const [planks, setPlanks] = useState(0);
   const [flash, setFlash] = useState(false);
+  // schuren: elke plank heeft een willekeurige vorm, alleen schuren binnen die vorm telt mee
+  const shapeRef = useRef<HTMLCanvasElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const mask = useRef<boolean[]>([]);
+  const maskCount = useRef(1);
+  const [shape, setShape] = useState(() => randomShape());
   const [cool, setCool] = useState(false);
   const [spun, setSpun] = useState(0);
   const [songPicks, setSongPicks] = useState<Array<number | null>>([null, null]);
@@ -77,9 +89,30 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
     setPct(0);
     setPlanks(0);
     setFlash(false);
+    setShape((p) => randomShape(p));
     const c = plankRef.current;
     c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
   }, [act.id]);
+
+  // plank klaarzetten: canvas-maten, vorm (donker eromheen), raster-masker en lege schuurlaag
+  useEffect(() => {
+    if (act.kind !== 'rub') return;
+    const box = boxRef.current;
+    const c = plankRef.current;
+    const o = shapeRef.current;
+    if (!box || !c || !o) return;
+    const w = Math.round(box.clientWidth);
+    const h = Math.round(box.clientHeight);
+    if (!w || !h) return;
+    c.width = o.width = w;
+    c.height = o.height = h;
+    drawShapeOverlay(o, shape);
+    mask.current = buildMask(shape, w, h, COLS, ROWS);
+    maskCount.current = Math.max(1, mask.current.filter(Boolean).length);
+    grid.current = new Array(COLS * ROWS).fill(false);
+    reported.current = 0;
+    setPct(0);
+  }, [act.kind, act.id, shape, act.teamIntro]);
 
   // uitslag bekend: tel hoeveel je er goed had (keuzes staan in localStorage, dus ook na een refresh)
   useEffect(() => {
@@ -161,28 +194,45 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
   }
   if (act.kind === 'rub') {
     const go = !!act.endsIn && !act.locked;
-    const COLS = 24;
-    const ROWS = 16;
-    const R = 32; // straal van de schuurmachine (px)
-    const newPlank = () => {
-      grid.current = new Array(COLS * ROWS).fill(false);
-      reported.current = 0;
-      setPct(0);
-      const c = plankRef.current;
-      c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
-    };
+    const R = 27; // straal van de schuurmachine (px): krap genoeg dat de hoeken van de vorm echt moeite kosten
+    const myTeam = act.teamOf?.[name.toLowerCase()];
+    const teamName = myTeam !== undefined ? act.teams?.[myTeam] : undefined;
+    const newPlank = () => setShape((p) => randomShape(p)); // het effect hierboven maakt de nieuwe plank klaar
+    if (act.teamIntro) {
+      return (
+        <div className={`ph-card ph-team t${myTeam ?? 0}`}>
+          {teamName === undefined ? (
+            <>
+              <div className="ph-team-kicker">Schuren maar!</div>
+              <div className="ph-team-name">Wie zit in welk team?</div>
+              <div className="ph-team-emoji">👀</div>
+              <p className="ph-sub">Kijk naar de tv… zodra jij aan de beurt bent hoor je in welk team je zit.</p>
+            </>
+          ) : teamName ? (
+            <>
+              <div className="ph-team-kicker">Jij zit in</div>
+              <div className="ph-team-name">{teamName}</div>
+              <div className="ph-team-emoji">{myTeam === 0 ? '🛠️' : '🪚'}</div>
+              <p className="ph-sub">Zo meteen start de muziek: schuur het hout glad voor jouw team!</p>
+            </>
+          ) : (
+            <>
+              <div className="ph-team-name">Schuren maar!</div>
+              <p className="ph-sub">Zo meteen start de muziek: schuur het hout glad!</p>
+            </>
+          )}
+        </div>
+      );
+    }
     // schuur het stuk tussen twee vingerposities en geef nieuw geschuurd oppervlak door
     const sand = (box: DOMRect, x0: number, y0: number, x1: number, y1: number) => {
       const c = plankRef.current;
       if (!c) return;
-      if (c.width !== Math.round(box.width) || c.height !== Math.round(box.height)) {
-        c.width = Math.round(box.width);
-        c.height = Math.round(box.height);
-        grid.current = [];
-      }
-      if (grid.current.length !== COLS * ROWS) grid.current = new Array(COLS * ROWS).fill(false);
+      if (!c.width || grid.current.length !== COLS * ROWS) return; // plank nog niet klaar
       const ctx = c.getContext('2d');
       if (ctx) {
+        ctx.save();
+        clipToShape(ctx, shape, c.width, c.height); // buiten de vorm verschijnt niks
         ctx.strokeStyle = '#f0d9a8';
         ctx.lineWidth = R * 2;
         ctx.lineCap = 'round';
@@ -190,6 +240,7 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
         ctx.moveTo(x0, y0);
         ctx.lineTo(x1, y1);
         ctx.stroke();
+        ctx.restore();
       }
       const cw = c.width / COLS;
       const ch = c.height / ROWS;
@@ -203,18 +254,18 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
         const cy1 = Math.min(ROWS - 1, Math.floor((py + R) / ch));
         for (let cy = cy0; cy <= cy1; cy++)
           for (let cx = cx0; cx <= cx1; cx++) {
-            if (Math.hypot((cx + 0.5) * cw - px, (cy + 0.5) * ch - py) <= R) grid.current[cy * COLS + cx] = true;
+            if (mask.current[cy * COLS + cx] && Math.hypot((cx + 0.5) * cw - px, (cy + 0.5) * ch - py) <= R) grid.current[cy * COLS + cx] = true;
           }
       }
-      const done = grid.current.filter(Boolean).length / (COLS * ROWS);
-      const now = Math.min(100, Math.floor(done * 100));
+      const done = grid.current.filter(Boolean).length / maskCount.current;
+      const now = Math.min(100, Math.floor((done / PLANK_DONE) * 100));
       if (now > reported.current) {
         pending.current += now - reported.current;
         reported.current = now;
         setPct(now);
         setTaps((t) => t + 1);
       }
-      if (done >= 1) {
+      if (done >= PLANK_DONE) {
         // hele plank glad: de rest meetellen en een verse plank pakken
         if (reported.current < 100) pending.current += 100 - reported.current;
         setPlanks((n) => n + 1);
@@ -225,7 +276,7 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
           newPlank();
         }, 450);
         reported.current = 100;
-        grid.current = new Array(COLS * ROWS).fill(true);
+        grid.current = mask.current.slice();
       }
     };
     const down = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -264,11 +315,12 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
     };
     return (
       <div className="ph-card">
-        <div className="ph-name">{act.title}</div>
-        <div className={`ph-rub ${go ? 'go' : ''} ${flash ? 'flash' : ''}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <div className="ph-name">{act.title}{teamName ? <span className={`ph-chip t${myTeam}`}>{teamName}</span> : null}</div>
+        <div ref={boxRef} className={`ph-rub ${go ? 'go' : ''} ${flash ? 'flash' : ''}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <canvas ref={plankRef} className="ph-rub-canvas" />
+          <canvas ref={shapeRef} className="ph-rub-canvas" />
           <span className="ph-rub-tool" style={{ left: `${padX}%`, top: `${padY}%` }}><SanderIcon size={80} /></span>
-          <div className="ph-rub-text">{act.locked ? '🏁 Klaar!' : flash ? '✨ Glad! Volgende plank' : go ? 'SCHUUR HET HELE HOUT!' : 'Wacht… 3-2-1'}</div>
+          <div className="ph-rub-text">{act.locked ? '🏁 Klaar!' : flash ? '✨ Glad! Nieuwe vorm…' : go ? `Schuur de vorm: ${SHAPES[shape].name}` : 'Wacht… 3-2-1'}</div>
         </div>
         <div className="ph-rub-count">{pct}% geschuurd · {planks} {planks === 1 ? 'plank' : 'planken'}</div>
         <p className="ph-sub">{act.question}</p>
@@ -378,11 +430,12 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
   return (
     <div className="ph-card">
       <div className="ph-name">{act.question}</div>
-      <input className="ph-input" value={line} maxLength={90} placeholder={act.id === 'wanted' ? 'Willem wordt gezocht omdat…' : 'Ik mag nooit meer…'} disabled={sent >= max || !!act.locked} onChange={(e) => setLine(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
+      <input className="ph-input" value={line} maxLength={act.id === 'notitieblok' ? 60 : 90} placeholder={act.id === 'wanted' ? 'Willem wordt gezocht omdat…' : act.id === 'notitieblok' ? 'Vergeet niet…' : 'Ik mag nooit meer…'} disabled={sent >= max || !!act.locked} onChange={(e) => setLine(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
+      {act.id === 'notitieblok' && <div className="ph-count">{line.length}/60 tekens · kort en krachtig past het mooist op het blok</div>}
       <button className="ph-btn" disabled={!line.trim() || sent >= max || !!act.locked} onClick={submit}>
-        Schrijf op ✍️ ({sent}/{max})
+        {act.id === 'notitieblok' ? 'Zet op het blok' : 'Schrijf op'} ✍️ ({sent}/{max})
       </button>
-      <p className="ph-sub">{act.locked ? 'Klaar! Kijk naar de tv 📺' : sent >= max ? 'Al je regels staan erop!' : act.id === 'wanted' ? 'Wie het goed heeft krijgt punten 🕵️' : 'Wie het gekst bedenkt wint 🏆'}</p>
+      <p className="ph-sub">{act.locked ? 'Klaar! Kijk naar de tv 📺' : sent >= max ? 'Al je regels staan erop!' : act.id === 'notitieblok' ? 'Helemaal optioneel: max 2 tips, ze komen met jouw gezicht op het blok 📓' : act.id === 'wanted' ? 'Wie het goed heeft krijgt punten 🕵️' : 'Wie het gekst bedenkt wint 🏆'}</p>
     </div>
   );
 }

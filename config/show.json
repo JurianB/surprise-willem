@@ -74,6 +74,9 @@
         "Een stevige lunch voor een klusdag",
         "Een bruine troffel"
       ]
+    },
+    "notitieblok": {
+      "seconds": 90
     }
   },
   "layout": {
@@ -184,6 +187,7 @@
     "muurvarken-gedicht",
     "muurvarken-antwoord",
     "bouwturk-gedicht",
+    "notitieblok",
     "sokken",
     "strafregels",
     "finale",

@@ -783,3 +783,13 @@ export const sfx = {
     [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.12, 0.35, 'triangle', 0.16));
   },
 };
+
+// Dev: bij een hot-reload van deze module moet de oude audio helemaal stoppen, anders speelt de oude loop naast de nieuwe.
+const hot = (import.meta as unknown as { hot?: { dispose: (cb: () => void) => void } }).hot;
+if (hot) {
+  hot.dispose(() => {
+    if (loopState) clearInterval(loopState.timer);
+    loopState = null;
+    void ctx?.close();
+  });
+}

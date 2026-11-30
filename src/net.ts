@@ -10,6 +10,10 @@ export interface ActPublic {
   question?: string;
   options?: string[];
   teams?: string[];
+  /** Teamspel: welk team (index in `teams`) elke speler zit (naam in kleine letters). */
+  teamOf?: Record<string, number>;
+  /** Korte teamintroductie vóór het spel: telefoons tonen alleen in welk team je zit. */
+  teamIntro?: boolean;
   /** Milliseconden die nog resteren op het moment dat deze status is verstuurd. */
   endsIn?: number;
   /** Quiz: index van het juiste antwoord, pas ingevuld bij de onthulling. */

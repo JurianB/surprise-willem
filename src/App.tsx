@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import Stage from './components/Stage';
 import SettingsMenu from './components/SettingsMenu';
-import LevelUp from './components/LevelUp';
 import BidChart from './components/BidChart';
 import FullscreenButton from './components/FullscreenButton';
 import Players from './components/Players';
@@ -155,9 +154,9 @@ export default function App() {
     setHistory((prev) => ({ ...prev, [id]: h }));
   };
 
-  // v2: geen 'lees het gedicht'-scherm, meteen doorgaan
+  // geen 'je bent begonnen als…'/'lees het gedicht'-scherm meer: meteen doorgaan
   useEffect(() => {
-    if (!classic && poem !== null) closePoem();
+    if (poem !== null) closePoem();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poem]);
 
@@ -295,7 +294,6 @@ export default function App() {
         {scene === 'winkel' && poem === null && <Players variant="corner" />}
 
         {chartOpen && <BidChart history={history} results={results} onClose={() => setChartOpen(false)} />}
-        {classic && poem !== null && <LevelUp key={poem} page={poem} total={totalPages} onClose={closePoem} />}
         {menuOpen && (
           <SettingsMenu
             target={target}

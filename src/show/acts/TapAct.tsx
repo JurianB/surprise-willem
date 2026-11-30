@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { animate, motion, useAnimationFrame, useMotionValue } from 'framer-motion';
+import { AnimatePresence, animate, motion, useAnimationFrame, useMotionValue } from 'framer-motion';
 import AutoButton from '../AutoButton';
 import Ambient from '../../components/Ambient';
 import { sfx } from '../../sound';
@@ -17,6 +17,16 @@ export default function TapAct({ act, players, onDone, addPoints }: ActProps<'ta
   const { preview } = useContext(EditCtx);
   const [phase, setPhase] = useState<Phase>(preview ? 'go' : 'ready');
   const [ready, setReady] = useState(3);
+  // korte teamintroductie (versus): eerst zien wie in welk team zit, dán de muziek en het spel
+  const hasIntro = act.mode === 'versus' && !preview;
+  const [intro, setIntro] = useState(hasIntro);
+  // teamdraft: spelers komen één voor één in beeld en worden in een team geplaatst
+  const [spot, setSpot] = useState<string | null>(null); // wie staat nu in de spotlight
+  const [placed, setPlaced] = useState(0); // hoeveel spelers zijn al in een team geplaatst
+  const placedRef = useRef(0);
+  const order = useRef<string[] | null>(null);
+  const playersRef = useRef(players);
+  playersRef.current = players;
   const phaseRef = useRef<Phase>('ready');
   phaseRef.current = phase;
   const [taps, setTaps] = useState<Record<string, number>>({});
@@ -34,20 +44,49 @@ export default function TapAct({ act, players, onDone, addPoints }: ActProps<'ta
     }
     return teamOf.current[k];
   };
+  // de draft bepaalt zelf wie in welk team komt (op het moment dat hij start), dus tot dan niets indelen
+  const makeOrder = () => {
+    const names = playersRef.current.map((p) => p.name);
+    for (let i = names.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [names[i], names[j]] = [names[j], names[i]];
+    }
+    order.current = names;
+    names.forEach((n) => teamFor(n)); // afwisselend, in draft-volgorde
+  };
   useEffect(() => {
+    if (hasIntro && order.current === null) return;
     players.forEach((p) => teamFor(p.name));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [players]);
 
-  // aftellen 3-2-1
+  const teamMap = (): Record<string, number> => {
+    playersRef.current.forEach((p) => teamFor(p.name));
+    return { ...teamOf.current };
+  };
+  // tijdens de draft zien telefoons alleen het team van spelers die al geplaatst zijn
+  const draftMap = (): Record<string, number> => {
+    if (!order.current) return {};
+    const all = { ...teamOf.current };
+    const out: Record<string, number> = {};
+    order.current.slice(0, placedRef.current).forEach((n) => { out[n.toLowerCase()] = all[n.toLowerCase()]; });
+    return out;
+  };
+  const pushRub = (extra: Partial<Parameters<typeof pushAct>[0]>) =>
+    pushAct({ id: act.id, kind: 'rub', title: act.title, question: act.prompt, teams: act.teams, teamOf: extra.teamIntro ? draftMap() : teamMap(), endsIn: 0, ...extra });
+
+  // teamdraft (telefoons: "Jij zit in Team …" pas als je geplaatst bent) → aftellen 3-2-1 → spel met muziek
   useEffect(() => {
     if (preview) return;
-    pushAct({ id: act.id, kind: 'rub', title: act.title, question: act.prompt, teams: act.teams, endsIn: 0 });
+    pushRub(hasIntro ? { teamIntro: true } : {});
     let n = 3;
     let iv: ReturnType<typeof setInterval> | undefined;
-    // de 3-2-1 (en het geluid) start pas als de gordijn-transitie (2s) voorbij is
-    const start = setTimeout(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const later = (fn: () => void, ms: number) => timers.push(setTimeout(fn, ms));
+    const countdown = () => {
+      setIntro(false);
       setReady(3);
+      pushRub({}); // telefoons: intro weg, nu "Wacht… 3-2-1"
       sfx.tick(3);
       iv = setInterval(() => {
         n -= 1;
@@ -56,12 +95,35 @@ export default function TapAct({ act, players, onDone, addPoints }: ActProps<'ta
           clearInterval(iv);
           setPhase('go');
           sfx.boing();
-          pushAct({ id: act.id, kind: 'rub', title: act.title, question: act.prompt, teams: act.teams, endsIn: act.seconds * 1000 });
+          pushRub({ endsIn: act.seconds * 1000 });
         } else sfx.tick(n);
       }, 1000);
-    }, 2000);
+    };
+    const SPOT = 1000; // zo lang staat een speler in de spotlight
+    const GAP = 450; // pauze voor de volgende
+    const draft = (i: number) => {
+      if (i === 0 && !order.current) makeOrder();
+      const names = order.current ?? [];
+      if (i >= names.length) {
+        setSpot(null);
+        later(countdown, 1600); // laatste is geplaatst → even laten bezinken, dan pas 3-2-1
+        return;
+      }
+      setSpot(names[i]);
+      sfx.tick(1);
+      later(() => {
+        placedRef.current = i + 1;
+        setPlaced(i + 1);
+        setSpot(null);
+        sfx.boing();
+        pushRub({ teamIntro: true }); // nu pas ziet deze speler op de telefoon in welk team hij zit
+        later(() => draft(i + 1), GAP);
+      }, SPOT);
+    };
+    // de gordijn-transitie duurt 2s; daarna 1,6s "Wie zit in welk team?" en dan de draft
+    later(() => (hasIntro ? draft(0) : countdown()), hasIntro ? 3600 : 2000);
     return () => {
-      clearTimeout(start);
+      timers.forEach(clearTimeout);
       clearInterval(iv);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -133,7 +195,46 @@ export default function TapAct({ act, players, onDone, addPoints }: ActProps<'ta
         <Editable actId={act.id} field="title" value={act.title} prefix={`${act.emoji} `} />
       </Movable>
 
-      {phase === 'ready' && (
+      {phase === 'ready' && intro && (
+        <Movable id="inhoud" className="tap-intro">
+          <div className="tap-intro-kicker">Wie zit in welk team?</div>
+          <div className="tap-intro-teams">
+            {[0, 1].map((ti) => (
+              <div key={ti} className={`tap-intro-team t${ti}`}>
+                <div className="tap-intro-name">{act.teams[ti]}</div>
+                <div className="tap-intro-faces">
+                  {(order.current ?? []).slice(0, placed).filter((n) => teamFor(n) === ti).map((n) => (
+                    <motion.span key={n} className="tap-intro-face" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.25 }}>
+                      <PlayerFace name={n} players={players} size={84} />
+                      <em>{n}</em>
+                    </motion.span>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <div className="tap-spot">
+              <AnimatePresence>
+                {spot && (
+                  <motion.div
+                    key={spot}
+                    className="tap-spot-card"
+                    initial={{ scale: 0.2, opacity: 0, y: 40 }}
+                    animate={{ scale: 1, opacity: 1, y: 0 }}
+                    exit={{ x: teamFor(spot) === 0 ? -520 : 520, y: -20, scale: 0.4, opacity: 0.2, transition: { duration: 0.45, ease: 'easeIn' } }}
+                    transition={{ type: 'spring', stiffness: 220, damping: 16 }}
+                  >
+                    <PlayerFace name={spot} players={players} size={200} />
+                    <em>{spot}</em>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              {!spot && placed < (order.current?.length ?? 0) && <div className="tap-spot-hint">?</div>}
+            </div>
+          </div>
+        </Movable>
+      )}
+
+      {phase === 'ready' && !intro && (
         <Movable id="inhoud" className="tap-ready">
           <div className="q-text"><Editable actId={act.id} field="prompt" value={act.prompt} /></div>
           <motion.div key={ready} className="tap-count" initial={{ scale: 2.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>

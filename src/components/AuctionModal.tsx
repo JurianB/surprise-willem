@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import ItemIcon from './ItemIcon';
-import JoinQR from './JoinQR';
-import Players from './Players';
 import type { Item } from '../data';
 import { useSettings } from '../settings';
 import { avatarFor, pickBidders, type Avatar } from '../npc';
@@ -261,7 +259,7 @@ export default function AuctionModal({ item, onClose }: Props) {
 
           <div className="auc-feed">
             <div className="auc-feed-title">Biedingen</div>
-            {bids.slice(0, 6).map((b, i) => (
+            {bids.slice(0, 7).map((b, i) => (
               <motion.div
                 key={b.id}
                 layout
@@ -282,11 +280,6 @@ export default function AuctionModal({ item, onClose }: Props) {
             ))}
           </div>
 
-          <div className="auc-qr">
-            <div className="auc-qr-title">📱 Scan &amp; bied mee!</div>
-            <JoinQR size={250} />
-            <Players variant="panel" active={used} leader={highestName} />
-          </div>
         </div>
 
         {result ? (
