@@ -14,7 +14,7 @@ export default function WinnersAct({ players, scores, corrects, onDone }: ActPro
   const winners = max > 0 ? Object.keys(corrects).filter((n) => corrects[n] === max) : [];
   const names = Array.from(new Set([...players.map((p) => p.name), ...Object.keys(scores)]));
   const rank = names.map((n) => [n, scores[n] ?? 0] as const).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const many = rank.length > 8;
+  const many = rank.length > 10;
 
   useEffect(() => {
     if (preview) return;

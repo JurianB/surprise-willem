@@ -141,7 +141,7 @@ export default function SongAct({ act, players, onDone, addPoints, addCorrect }:
                 <div className="song-q">{gi === 0 ? '🎵' : '🎤'} {g.q}</div>
                 {showOpts && g.options.map((o, i) => (
                   <div key={o} className={`song-opt ${phase === 'reveal' ? (i === g.correct ? 'win' : 'lose') : ''}`}>
-                    <span className="song-bar" style={{ width: `${(counts[i] / max) * 100}%` }} />
+                    <span className="song-bar" style={{ transform: `scaleX(${counts[i] / max})` }} />
                     <span className="song-txt">
                       <b>{'ABCD'[i]}</b> {o}
                     </span>

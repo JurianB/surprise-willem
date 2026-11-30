@@ -64,6 +64,7 @@ export default function App() {
   const [chartOpen, setChartOpen] = useState(false);
   const [gift, setGift] = useState(false);
   const [showAt, setShowAt] = useState(0);
+  const [showRound, setShowRound] = useState(0);
   const [editMode, setEditMode] = useState(false);
 
   const levels = useMemo(() => buildLevels(settings), [settings]);
@@ -227,7 +228,12 @@ export default function App() {
               />
             )}
             {scene === 'lobby' && <Lobby onStart={() => setScene(classic ? 'winkel' : 'show')} />}
-            {scene === 'show' && <ShowApp key={showAt} startAt={showAt} editMode={editMode} onEditExit={() => setEditMode(false)} onExit={() => setScene('finale')} />}
+            {scene === 'show' && <ShowApp key={`${showAt}-${showRound}`} startAt={showAt} editMode={editMode} onEditExit={() => setEditMode(false)} onExit={() => {
+              // einde van de show: terug naar het beginscherm (QR-code), geen Wensenlijst meer
+              clearPos();
+              setShowAt(0);
+              setShowRound((r) => r + 1);
+            }} />}
             {scene === 'winkel' && (
               <Shop
                 results={results}

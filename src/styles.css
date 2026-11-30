@@ -1711,3 +1711,70 @@ button.hud-omzet:hover { filter: brightness(1.05); transform: translateY(-2px); 
 /* ruimte tussen het aantal en het uiteinde van de balk */
 .opt-grid .opt-bar{margin-right:56px}
 .opt-grid.many .opt-bar{margin-right:44px}
+
+/* ===== Vloeiend op 4K: alleen transform/opacity animeren (geen layout/repaint per frame) ===== */
+.big-btn::after{left:0;right:0;width:auto;transform:translateX(-100%);background:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%);animation:btnshine2 2.6s ease-in-out infinite}
+@keyframes btnshine2{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+.mp-eq span{height:100%;transform-origin:50% 100%;transform:scaleY(.12);animation:mp-eq2 800ms ease-in-out infinite alternate}
+@keyframes mp-eq2{0%{transform:scaleY(.1)}50%{transform:scaleY(.9)}100%{transform:scaleY(.3)}}
+.song-bar{width:100%;transform-origin:0 50%;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.auc-timer .fill{width:100%;right:0;transform-origin:0 50%;transition:transform .12s linear}
+.sp-cue,.sp-poemhead{backdrop-filter:none}
+
+/* ===== TV-leesbaarheid: vraagschermen groter (podium is 1920×1080, 4K-tv = 2× schaal) ===== */
+.vote .act-title,.quiz .act-title{font-size:66px}
+.vote .q-text{font-size:46px}
+.opt-grid{gap:16px}
+.opt-grid .opt-row{font-size:34px;padding:18px 22px 18px}
+.opt-grid .opt-count{font-size:38px}
+.opt-grid .opt-bar{height:16px;margin-right:62px}
+.opt-grid.mid .opt-row{font-size:31px;padding:14px 20px 14px}
+.opt-grid.many .opt-row{font-size:31px;padding:14px 16px 14px}
+.opt-grid.many .opt-count{font-size:32px}
+.opt-grid.many .opt-bar{margin-right:50px}
+.vote .song-status{font-size:28px}
+.vote .quiz-intro.small{font-size:32px}
+.opt-grid.many .opt-row{font-size:34px;padding:16px 18px 16px}
+.opt-grid.many .opt-count{font-size:36px}
+.vote-main:has(.opt-grid.many){padding:24px 34px}
+.vote-main:has(.opt-grid.many) .quiz-intro.small{font-size:28px;padding:10px 22px}
+.vote-main:has(.opt-grid.many) .song-status{font-size:24px}
+.vote-main:has(.opt-grid.many) .q-foot{font-size:28px}
+/* studio: vraagpaneel niet tegen Willems quizstand aan */
+.studio-q .vote-main,.studio-q .act-title{width:calc(var(--sw,1920px) - 690px)}
+.studio-q .opt-grid .opt-row{font-size:31px}
+/* liedje: antwoorden groter (er is ruimte genoeg onder de speler) */
+.song-q{font-size:32px;margin-bottom:6px}
+.song-cols .song-opt{font-size:30px;padding:5px 14px;margin:5px 0}
+.song-txt b{width:40px}
+/* Antwoordstatus: één compacte rij gezichtjes (past ook met 11+ spelers boven de Verder-knop) */
+.pstat{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+.pstat-head{font-size:28px;font-weight:700;text-align:center}
+.pstat-head b{color:#7be07b}
+.pstat-faces{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1240px}
+.pstat-face{position:relative;display:inline-block;transition:opacity .3s,filter .3s}
+.pstat-face.no{opacity:.4;filter:grayscale(1)}
+.pstat-face.yes .sf-face{border-color:#7be07b}
+.pstat-ok,.pstat-win{position:absolute;right:-6px;bottom:-6px;font-style:normal}
+.pstat-ok{width:28px;height:28px;border-radius:50%;background:#2ecc71;color:#fff;font-size:18px;font-weight:900;line-height:28px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.pstat-win{font-size:30px}
+.vote-main:has(.opt-grid.many) .pstat{margin-top:10px}
+.vote-main:has(.opt-grid.many) .pstat-head{font-size:24px}
+/* Namen (max 10 tekens): past het niet, dan afkappen met … in plaats van over andere dingen heen */
+.win-face b,.lb-row b,.tap-top-row b,.bid-name,.pl-name,.ph-final-face b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;min-width:0}
+.win-face{max-width:260px;min-width:0}
+.lb-row b{flex:1 1 auto}
+.tap-top-row b{max-width:220px}
+.ph-final-face{min-width:0;max-width:45vw}
+.win-rank .lb-row{font-size:32px}
+.win-rank .lb-pts{margin-left:auto;font-weight:900;color:#ffd23f}
+/* telefoon, liedje: 2×2 per vraag zodat beide vragen zonder scrollen passen */
+.ph-group .ph-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ph-group .ph-opt{padding:12px 8px;font-size:17px;line-height:1.2;min-height:64px}
+/* selfie-invoer: visueel verborgen maar wel 'echt' aanwezig (labels openen hem, ook op Android) */
+.ph-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.ph-btn{display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;padding:0 12px}
+label.ph-selfie{cursor:pointer}
+.ph-privacy{font-size:13px;line-height:1.35;opacity:.7;text-align:center;margin:2px 6px 10px}
+/* slotkaart telefoon: score op één regel */
+.ph-final-me .ph-price{font-size:clamp(34px,11vw,52px);white-space:nowrap}

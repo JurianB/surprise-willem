@@ -204,7 +204,7 @@ export default function AuctionModal({ item, onClose }: Props) {
       >
         <div className="auc-head">📬 Marktplaats-veiling &middot; {item.naam}</div>
         <div className="auc-timer">
-          <div className={`fill ${timeLeft < 6 ? 'hot' : ''}`} style={{ width: `${(timeLeft / total) * 100}%` }} />
+          <div className={`fill ${timeLeft < 6 ? 'hot' : ''}`} style={{ transform: `scaleX(${Math.max(0, timeLeft / total)})` }} />
           <span>{timeUp ? '⏰ Tijd om!' : `${secs}s`}</span>
         </div>
 

@@ -2,29 +2,39 @@ import { motion } from 'framer-motion';
 import { PlayerFace } from './ui';
 import type { Player } from '../net';
 
-/** Twee kolommen: wie heeft geantwoord en wie nog niet. `winners` (kleine letters) krijgen na de uitslag een 🏆. */
+/**
+ * Wie heeft al geantwoord: één compacte rij gezichtjes (vaste volgorde, zodat niemand verspringt).
+ * Geantwoord = in kleur met een vinkje, nog niet = grijs en gedimd. `winners` (kleine letters) krijgen na de uitslag een 🏆.
+ * Bewust één rij: met 11 spelers liep de oude tweekoloms-weergave onder de Verder-knop door.
+ */
 export default function PlayerStatus({ players, answered, winners, reveal = false }: { players: Player[]; answered: Set<string>; winners?: Set<string>; reveal?: boolean }) {
-  const yes = players.filter((p) => answered.has(p.name.toLowerCase())).map((p) => p.name);
-  const no = players.filter((p) => !answered.has(p.name.toLowerCase())).map((p) => p.name);
+  const has = (n: string) => answered.has(n) || answered.has(n.toLowerCase());
+  const done = players.filter((p) => has(p.name)).length;
+  if (!players.length) return null;
   return (
-    <div className="song-status">
-      {[
-        { key: 'yes', label: '✅ Antwoord gegeven', list: yes },
-        { key: 'no', label: '⏳ Nog niet geantwoord', list: no },
-      ].map((col) => (
-        <div key={col.key} className={`song-status-col ${col.key}`}>
-          <div className="song-status-head">{col.label} <b>{col.list.length}</b></div>
-          <div className="song-status-faces">
-            {col.list.map((n) => (
-              <motion.span key={n} className="song-status-face" initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                <PlayerFace name={n} players={players} size={56} />
-                <em>{n}</em>
-                {reveal && col.key === 'yes' && winners?.has(n.toLowerCase()) && <i>🏆</i>}
-              </motion.span>
-            ))}
-          </div>
-        </div>
-      ))}
+    <div className="pstat">
+      <div className="pstat-head">
+        {done === players.length ? '✅ Iedereen heeft geantwoord' : <>✅ <b>{done}</b> van de {players.length} hebben geantwoord</>}
+      </div>
+      <div className="pstat-faces">
+        {players.map((p) => {
+          const yes = has(p.name);
+          return (
+            <motion.span
+              key={p.name}
+              className={`pstat-face ${yes ? 'yes' : 'no'}`}
+              initial={false}
+              animate={{ scale: yes ? 1 : 0.9 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 14 }}
+              title={p.name}
+            >
+              <PlayerFace name={p.name} players={players} size={60} />
+              {yes && !reveal && <i className="pstat-ok">✓</i>}
+              {reveal && yes && winners?.has(p.name.toLowerCase()) && <i className="pstat-win">🏆</i>}
+            </motion.span>
+          );
+        })}
+      </div>
     </div>
   );
 }

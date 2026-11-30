@@ -58,7 +58,7 @@ function shrink(file: File): Promise<string> {
 
 function readName(): string {
   try {
-    return localStorage.getItem(NAME_KEY) ?? '';
+    return (localStorage.getItem(NAME_KEY) ?? '').slice(0, 10);
   } catch {
     return '';
   }
@@ -166,11 +166,6 @@ export default function PhoneApp() {
     return () => window.removeEventListener('focus', back);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, photo, joined]);
-  const openCamera = () => {
-    picking.current = true;
-    postPresence(MY_ID, name.trim(), 'selfie');
-    fileRef.current?.click();
-  };
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
@@ -190,8 +185,8 @@ export default function PhoneApp() {
   };
 
   const join = async () => {
-    const n = name.trim().slice(0, 16);
-    if (n.length < 2 || !photo || busy) return;
+    const n = name.trim().slice(0, 10);
+    if (n.length < 2 || busy) return; // selfie is optioneel
     setBusy(true);
     const ok = await sendJoin(n, photo, MY_ID);
     setBusy(false);
@@ -247,35 +242,42 @@ export default function PhoneApp() {
         {!joined ? (
           <div className="ph-card">
             <div className="ph-name">Doe mee met Willems Surprise</div>
-            <p className="ph-sub">Maak een selfie en vul je naam in: dan zie je jezelf straks op de tv als je meespeelt!</p>
+            <p className="ph-sub">Vul je naam in en maak eventueel een selfie: dan zie je jezelf straks op de tv als je meespeelt!</p>
+            {/* Geen verborgen input + .click(): dat blokkeren sommige Android-browsers (o.a. die van QR-scanners). Een label werkt overal. */}
             <input
+              id="selfie-input"
               ref={fileRef}
+              className="ph-file"
               type="file"
               accept="image/*"
               capture="user"
-              hidden
+              onClick={() => {
+                picking.current = true;
+                postPresence(MY_ID, name.trim(), 'selfie');
+              }}
               onChange={(e) => {
                 void onFile(e.target.files?.[0]);
                 e.target.value = '';
               }}
             />
-            <button className={`ph-selfie ${photo ? 'has' : ''}`} onClick={openCamera}>
+            <label htmlFor="selfie-input" className={`ph-selfie ${photo ? 'has' : ''}`}>
               {photo ? <img src={photo} alt="Jouw selfie" /> : <span>📸</span>}
-            </button>
-            <button className="ph-btn ghost" onClick={openCamera}>
-              {photo ? '🔄 Andere selfie maken' : '📸 Maak een selfie'}
-            </button>
+            </label>
+            <label htmlFor="selfie-input" className="ph-btn ghost">
+              {photo ? '🔄 Andere selfie maken' : '📸 Selfie maken (optioneel)'}
+            </label>
+            <p className="ph-privacy">🔒 Je foto wordt alleen tijdens het spel op de tv getoond. Hij wordt niet opgeslagen en er wordt verder niks mee gedaan.</p>
             <input
               className="ph-input"
               value={name}
-              maxLength={16}
+              maxLength={10}
               placeholder="Jouw naam"
               autoComplete="nickname"
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && void join()}
             />
-            <button className="ph-btn" disabled={name.trim().length < 2 || !photo || busy} onClick={() => void join()}>
-              {busy ? 'Even geduld…' : photo ? 'Doe mee!' : 'Eerst een selfie maken'}
+            <button className="ph-btn" disabled={name.trim().length < 2 || busy} onClick={() => void join()}>
+              {busy ? 'Even geduld…' : name.trim().length < 2 ? 'Vul eerst je naam in' : photo ? 'Doe mee!' : 'Doe mee zonder foto'}
             </button>
           </div>
         ) : state.phase === 'act' && state.act ? (

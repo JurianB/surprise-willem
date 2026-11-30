@@ -80,7 +80,7 @@ export const PLAN: Act[] = [
     id: 'intro', nr: 1, title: 'Woonkamer: scan en speel mee!', emoji: '📱', seconds: 0, piet: PIETEN.ict, skipCue: true,
     line: 'Iedereen in de woonkamer: pak je telefoon en scan de QR-code om mee te spelen!',
     cue: '(Landing page: de QR-code staat meteen op het scherm)', art: 'party', kind: 'qr',
-    who: '🛋️ Iedereen in de woonkamer doet mee!', step1: 'Pak je telefoon en scan de QR-code', step2: 'Vul je naam in en maak een selfie', step3: 'Doe mee met alle opdrachten en win cadeaus 🎁',
+    who: '🛋️ Iedereen in de woonkamer doet mee!', step1: 'Pak je telefoon en scan de QR-code', step2: 'Vul je naam in (selfie mag, hoeft niet)', step3: 'Doe mee met alle opdrachten en win cadeaus 🎁',
     scan: '👇 Scan mij!', button: '✔ Iedereen doet mee, lees voor!',
   },
   {

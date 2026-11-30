@@ -256,7 +256,7 @@ export function createApiHandler() {
       try {
         const raw = await readBody(req);
         const b = JSON.parse(raw) as { name?: unknown; id?: unknown; payload?: unknown };
-        const name = String(b.name ?? '').trim().slice(0, 16);
+        const name = String(b.name ?? '').trim().slice(0, 10);
         const id = String(b.id ?? '').slice(0, 40);
         if (raw.length > 2000 || !name || !id) {
           res.statusCode = 400;
@@ -296,7 +296,7 @@ export function createApiHandler() {
         if (!id || !STATUSES.has(status) || status === 'klaar') {
           res.statusCode = 400; // 'klaar' kan alleen via /join (met selfie)
         } else {
-          presence.set(id, { name: String(b.name ?? '').trim().slice(0, 16), status });
+          presence.set(id, { name: String(b.name ?? '').trim().slice(0, 10), status });
           announce();
           res.statusCode = 204;
         }
@@ -310,10 +310,11 @@ export function createApiHandler() {
     if (req.method === 'POST' && path === '/join') {
       try {
         const b = JSON.parse(await readBody(req)) as { name?: unknown; photo?: unknown; id?: unknown };
-        const name = String(b.name ?? '').trim().slice(0, 16);
+        const name = String(b.name ?? '').trim().slice(0, 10);
         const photo = String(b.photo ?? '');
         const id = String(b.id ?? '').slice(0, 40);
-        if (name.length < 2 || !photo.startsWith('data:image/') || photo.length > 150_000) {
+        // selfie is optioneel: leeg mag, anders moet het een kleine afbeelding zijn
+        if (name.length < 2 || (photo !== '' && !photo.startsWith('data:image/')) || photo.length > 150_000) {
           res.statusCode = 400;
         } else {
           photos.set(name.toLowerCase(), photo);
@@ -331,7 +332,7 @@ export function createApiHandler() {
     if (req.method === 'POST' && path === '/bid') {
       try {
         const b = JSON.parse(await readBody(req)) as { name?: unknown; amount?: unknown };
-        const name = String(b.name ?? '').trim().slice(0, 16);
+        const name = String(b.name ?? '').trim().slice(0, 10);
         const amount = Number(b.amount);
         const now = Date.now();
         if (!name || !Number.isFinite(amount) || amount <= 0) {
