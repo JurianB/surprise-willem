@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import Ambient from '../components/Ambient';
 import type { Act } from './plan';
 import { ActArt, PietHost, pushAct } from './ui';
+import { softenMusic } from '../sound';
 import { Editable, EditCtx, Movable } from './EditContext';
 
 /** Voorleesmoment: het gedicht staat op papier, de tv geeft aan waar je moet beginnen. */
@@ -12,6 +13,12 @@ export default function Cue({ act, onStart, poemNo = 1, locked = false }: { act:
   useEffect(() => {
     pushAct({ id: `${act.id}-cue`, kind: 'wait', title: poem ? 'Willem leest gedicht voor' : act.title, text: poem ? '' : 'Luister naar het gedicht 📜' });
   }, [act.id, act.title]);
+
+  // tijdens het voorlezen de achtergrondmuziek 70% zachter (met fade)
+  useEffect(() => {
+    if (!poem || editing) return;
+    return softenMusic(0.3);
+  }, [poem, editing]);
 
   if (poem) {
     // generiek gedichtscherm: alleen "lees gedicht N voor" en daarna op Verder klikken

@@ -55,7 +55,7 @@ export function initAudio(): void {
 
 export function setMuted(m: boolean): void {
   musicMuted = m;
-  rampLoop(m || duckCount > 0 ? 0 : LOOP_VOL, 0.25);
+  rampLoop(loopTarget(), 0.25);
 }
 
 export function audioReady(): boolean {
@@ -333,6 +333,26 @@ export function startParty(): void {
 let loopState: { bus: GainNode; timer: number } | null = null;
 const LOOP_VOL = 0.45;
 let duckCount = 0;
+/** Zachte demping (voorlezen): aantal actieve dempers en hun factor (0.3 = 70% zachter). */
+let softFactors: number[] = [];
+function loopTarget(): number {
+  if (musicMuted || duckCount > 0) return 0;
+  return LOOP_VOL * softFactors.reduce((a, b) => Math.min(a, b), 1);
+}
+
+/** Achtergrondmuziek 70% zachter (met fade) zolang er wordt voorgelezen. Geeft een functie terug die hem terugfade. */
+export function softenMusic(factor = 0.3): () => void {
+  softFactors.push(factor);
+  rampLoop(loopTarget(), 1.2);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    const i = softFactors.indexOf(factor);
+    if (i >= 0) softFactors.splice(i, 1);
+    rampLoop(loopTarget(), 1.5);
+  };
+}
 
 /** Achtergrondmuziek zachtjes wegfaden zolang er andere muziek speelt (mediaspeler, mp3). Geeft een functie terug die hem weer terugfade. */
 export function duckMusic(): () => void {
@@ -343,7 +363,7 @@ export function duckMusic(): () => void {
     if (released) return;
     released = true;
     duckCount = Math.max(0, duckCount - 1);
-    if (duckCount === 0) rampLoop(musicMuted ? 0 : LOOP_VOL, 1.5);
+    if (duckCount === 0) rampLoop(loopTarget(), 1.5);
   };
 }
 
@@ -361,7 +381,7 @@ export function startLoop(): void {
   const c = ctx;
   const bus = c.createGain();
   bus.gain.setValueAtTime(0, c.currentTime);
-  bus.gain.linearRampToValueAtTime(musicMuted || duckCount > 0 ? 0 : LOOP_VOL, c.currentTime + 1.5); // zacht inzetten
+  bus.gain.linearRampToValueAtTime(loopTarget(), c.currentTime + 1.5); // zacht inzetten
   bus.connect(out());
 
   // Sinterklaas-sfeer: speeldoos-melodietjes in de stijl van "Zie ginds komt de stoomboot" en "Sinterklaas kapoentje",
