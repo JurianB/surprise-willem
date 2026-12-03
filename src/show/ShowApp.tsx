@@ -462,8 +462,6 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
       )}
       {!editMode && (
         <div className="show-nav">
-          <button onClick={navPrev} disabled={idx === 0 && step !== 'gift'} title="Vorige pagina (←)" aria-label="Vorige">◀</button>
-          <button onClick={navNext} disabled={idx >= plan.length - 1 && step !== 'play'} title="Volgende pagina (→)" aria-label="Volgende">▶</button>
           <button onClick={goHome} className={homeAsk ? 'home-ask' : ''} title="Terug naar het begin (klik twee keer)" aria-label="Home">{homeAsk ? '?' : '🏠'}</button>
         </div>
       )}
