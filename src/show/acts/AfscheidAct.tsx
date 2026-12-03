@@ -6,7 +6,6 @@ import { pushAct, useCountdown } from '../ui';
 import type { ActProps } from './types';
 
 const LOCK_SECONDS = 15;
-const ARM = { transformOrigin: '0px 0px', transformBox: 'view-box' } as const;
 
 /** Een zwaaiende figuur op het dek: Sint (rood, mijter, baard) of Piet (donker gezicht, kleurige muts). */
 function Waver({ x, y, who, color, delay = 0, scale = 1 }: { x: number; y: number; who: 'sint' | 'piet'; color: string; delay?: number; scale?: number }) {
@@ -14,6 +13,8 @@ function Waver({ x, y, who, color, delay = 0, scale = 1 }: { x: number; y: numbe
   const skin = sint ? '#f1c9a5' : '#5b3a29';
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g>
+      <animateTransform attributeName="transform" type="rotate" values="-2 0 0;2 0 0;-2 0 0" dur="1.8s" begin={`${delay}s`} repeatCount="indefinite" />
       {/* lijf */}
       <path d="M-46 0 L-34 -118 Q0 -140 34 -118 L46 0 Z" fill={color} />
       {sint && <path d="M-6 -126 L6 -126 L8 0 L-8 0 Z" fill="#f4c542" />}
@@ -23,10 +24,11 @@ function Waver({ x, y, who, color, delay = 0, scale = 1 }: { x: number; y: numbe
       <circle cx="-52" cy="-42" r="10" fill={skin} />
       {/* zwaaiende arm */}
       <g transform="translate(34 -112)">
-        <motion.g style={ARM} animate={{ rotate: [-14, 22, -14] }} transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut', delay }}>
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="-22 0 0;26 0 0;-22 0 0" dur="0.9s" begin={`${delay}s`} repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" />
           <path d="M0 0 Q34 -40 30 -92" stroke={color} strokeWidth="18" strokeLinecap="round" fill="none" />
           <circle cx="30" cy="-98" r="11" fill={skin} />
-        </motion.g>
+        </g>
       </g>
       {/* hoofd */}
       <circle cx="0" cy="-150" r="34" fill={skin} />
@@ -46,6 +48,7 @@ function Waver({ x, y, who, color, delay = 0, scale = 1 }: { x: number; y: numbe
           <circle cx="34" cy="-176" r="9" fill="#f4c542" />
         </>
       )}
+      </g>
     </g>
   );
 }
