@@ -1846,3 +1846,9 @@ label.ph-selfie{cursor:pointer}
 .afscheid-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .afscheid-title{position:absolute;left:0;right:0;top:130px;text-align:center;margin:0;font-size:104px;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3),0 0 40px rgba(255,200,120,.6);z-index:3}
 .afscheid .studio-go{z-index:4;left:auto;right:90px;bottom:90px}
+.afscheid-title{top:90px}
+.afscheid-lines{position:absolute;left:0;right:0;top:250px;text-align:center;z-index:3;color:#fff;font-size:50px;font-weight:800;line-height:1.25;text-shadow:0 4px 0 rgba(0,0,0,.3),0 0 30px rgba(255,200,120,.5)}
+.afscheid-lines p{margin:0}
+.afscheid-lines p+p{color:#ffe08a;margin-top:6px}
+.afscheid-sign{position:absolute;left:90px;bottom:110px;z-index:3;font-size:46px;font-weight:900;color:#ffe9b8;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 24px rgba(255,200,120,.5)}
+.afscheid-lines{left:0;right:0;margin:0 auto;width:max-content;max-width:90%;padding:18px 48px 22px;border-radius:28px;background:rgba(20,10,50,.42);backdrop-filter:blur(3px);box-shadow:0 8px 30px rgba(0,0,0,.25)}

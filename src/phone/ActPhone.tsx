@@ -433,9 +433,9 @@ export default function ActPhone({ act, name, photo, myId, onResult }: Props) {
       <input className="ph-input" value={line} maxLength={act.id === 'notitieblok' ? 60 : 90} placeholder={act.id === 'wanted' ? 'Willem wordt gezocht omdat…' : act.id === 'notitieblok' ? 'Vergeet niet…' : 'Ik mag nooit meer…'} disabled={sent >= max || !!act.locked} onChange={(e) => setLine(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
       {act.id === 'notitieblok' && <div className="ph-count">{line.length}/60 tekens · kort en krachtig past het mooist op het blok</div>}
       <button className="ph-btn" disabled={!line.trim() || sent >= max || !!act.locked} onClick={submit}>
-        {act.id === 'notitieblok' ? 'Zet op het blok' : 'Schrijf op'} ✍️{act.id === 'notitieblok' ? (sent > 0 ? ` (${sent} verstuurd)` : '') : ` (${sent}/${max})`}
+        {act.id === 'notitieblok' ? 'Zet op het blok' : 'Schrijf op'} ✍️{act.id === 'notitieblok' ? '' : ` (${sent}/${max})`}
       </button>
-      <p className="ph-sub">{act.locked ? 'Klaar! Kijk naar de tv 📺' : sent >= max ? 'Al je regels staan erop!' : act.id === 'notitieblok' ? 'Helemaal optioneel: stuur er zoveel je wilt, ze komen met jouw gezicht op het blok 📓' : act.id === 'wanted' ? 'Wie het goed heeft krijgt punten 🕵️' : 'Wie het gekst bedenkt wint 🏆'}</p>
+      <p className="ph-sub">{act.locked ? 'Klaar! Kijk naar de tv 📺' : sent >= max ? 'Al je regels staan erop!' : act.id === 'notitieblok' ? `${sent > 0 ? `✅ ${sent} verstuurd · ` : ''}Helemaal optioneel: stuur er zoveel je wilt, ze komen met jouw gezicht op het blok 📓` : act.id === 'wanted' ? 'Wie het goed heeft krijgt punten 🕵️' : 'Wie het gekst bedenkt wint 🏆'}</p>
     </div>
   );
 }

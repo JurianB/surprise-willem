@@ -5,7 +5,7 @@ import { playFaded } from '../fade';
 import { pushAct, useCountdown } from '../ui';
 import type { ActProps } from './types';
 
-const LOCK_SECONDS = 10;
+const LOCK_SECONDS = 15;
 const ARM = { transformOrigin: '0px 0px', transformBox: 'view-box' } as const;
 
 /** Een zwaaiende figuur op het dek: Sint (rood, mijter, baard) of Piet (donker gezicht, kleurige muts). */
@@ -104,6 +104,7 @@ export default function AfscheidAct({ onDone }: ActProps<'afscheid'>) {
         ))}
 
         {/* de stoomboot deint rustig weg */}
+        <g transform="translate(0 70)">
         <motion.g animate={{ x: [0, 90], y: [0, 0] }} transition={{ duration: 22, ease: 'linear' }}>
           <motion.g animate={{ y: [0, -10, 0], rotate: [-1.2, 1.2, -1.2] }} transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }} style={{ transformOrigin: '620px 800px', transformBox: 'view-box' } as never}>
             {/* rook uit de schoorsteen */}
@@ -132,6 +133,7 @@ export default function AfscheidAct({ onDone }: ActProps<'afscheid'>) {
             <Waver x={740} y={680} who="sint" color="#c62828" delay={0} scale={1.1} />
           </motion.g>
         </motion.g>
+        </g>
         {/* golfjes voor de boot */}
         {[0, 1, 2].map((i) => (
           <motion.path key={i} d="M-100 0 Q-50 -16 0 0 T100 0 T200 0 T300 0 T400 0 T500 0 T600 0 T700 0 T800 0 T900 0 T1000 0 T1100 0 T1200 0 T1300 0 T1400 0 T1500 0 T1600 0 T1700 0 T1800 0 T1900 0 T2000 0" transform={`translate(0 ${790 + i * 60})`} fill="none" stroke={i === 0 ? 'rgba(255,215,150,.55)' : 'rgba(255,200,180,.3)'} strokeWidth="6" animate={{ x: [0, -100] }} transition={{ duration: 3 + i, repeat: Infinity, ease: 'linear' }} />
@@ -139,9 +141,14 @@ export default function AfscheidAct({ onDone }: ActProps<'afscheid'>) {
         <rect y="830" width="1920" height="250" fill="rgba(29,23,67,.55)" />
       </svg>
 
-      <motion.h1 className="afscheid-title" initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 0.6 }}>
-        Dag Sinterklaasje! 👋
+      <motion.h1 className="afscheid-title" initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 3, ease: 'easeOut', delay: 0.6 }}>
+        Dag Willem 👋
       </motion.h1>
+      <motion.div className="afscheid-lines" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 3 }}>
+        <p>Willem het plagen en jouw surprise zijn nu klaar,</p>
+        <p>Hopelijk ben je blij, tot volgend jaar!</p>
+      </motion.div>
+      <motion.div className="afscheid-sign" initial={{ opacity: 0, y: 50, scale: 0.7 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 5, type: 'spring', stiffness: 110, damping: 11 }} style={{ transformOrigin: 'left bottom' }}>Groetjes Sinterklaas en zijn ICT-pieten</motion.div>
       <button className={`big-btn studio-go ${ready ? '' : 'locked'}`} disabled={!ready} onClick={onDone}>
         🏆 Bekijk ranglijst{ready ? '' : ` (${left})`}
       </button>
