@@ -31,7 +31,7 @@ export default function GiftMoment({ act, onNext, no = 1 }: { act: Act; onNext: 
       {gift.text ? gift.sub && <div className="gm-sub small gm-wide">{gift.sub}</div> : <div className="gm-sub small">Geef het cadeau aan Willem!</div>}
       </div>
       <Movable id="knop" className="show-next-wrap"><motion.button className="big-btn pulse" onClick={onNext} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-        ➜ Verder
+        🎁 Cadeau geopend
       </motion.button></Movable>
     </div>
   );

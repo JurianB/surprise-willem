@@ -33,6 +33,26 @@ function gd(): number {
 }
 let masterGain: GainNode | null = null;
 /** Eén hoofdvolume voor alle geluid: mute werkt zo direct, ook op al ingeplande noten. */
+/** Gezamenlijke volumeregelaar voor de spookgeluiden (storm, drone, donder), zodat ze samen zachter kunnen. */
+let spookTrim: GainNode | null = null;
+function spookOut(): AudioNode {
+  const c = ctx as AudioContext;
+  if (!spookTrim) {
+    spookTrim = c.createGain();
+    spookTrim.gain.value = 1;
+    spookTrim.connect(out());
+  }
+  return spookTrim;
+}
+/** Spookgeluiden op een deel van het volume zetten (1 = normaal, 0.5 = helft), met een vloeiende fade. */
+export function setSpookLevel(f: number, sec = 1.5): void {
+  if (!ctx || !spookTrim) return;
+  const t = ctx.currentTime;
+  spookTrim.gain.cancelScheduledValues(t);
+  spookTrim.gain.setValueAtTime(spookTrim.gain.value, t);
+  spookTrim.gain.linearRampToValueAtTime(f, t + sec);
+}
+
 function out(): AudioNode {
   const c = ctx as AudioContext;
   if (!masterGain) {
@@ -499,7 +519,7 @@ export function thunder(delay = 0.4): void {
       node = h;
     }
     node.connect(g);
-    g.connect(dest());
+    g.connect(outNode ? dest() : spookOut());
     src.start(t0 + at, Math.random() * 1.5);
     src.stop(t0 + at + dur + 0.1);
   };
@@ -531,7 +551,7 @@ function startStormNow(): void {
   const master = c.createGain();
   master.gain.setValueAtTime(0.0001, c.currentTime);
   master.gain.linearRampToValueAtTime(1, c.currentTime + 3);
-  master.connect(out());
+  master.connect(spookOut());
   const mk = (type: BiquadFilterType, freq: number, q: number, vol: number) => {
     const src = c.createBufferSource();
     src.buffer = buf;
@@ -590,7 +610,7 @@ function startSpookyNow(): void {
   const bus = c.createGain();
   bus.gain.setValueAtTime(0.0001, c.currentTime);
   bus.gain.linearRampToValueAtTime(0.9, c.currentTime + 3.5);
-  bus.connect(out());
+  bus.connect(spookOut());
 
   // donkere drone: twee valse zagen door een langzaam bewegend filter
   const filt = c.createBiquadFilter();
@@ -680,6 +700,76 @@ export function startSpooky(): void {
 export function stopSpooky(): void {
   cancelDeferred('spooky');
   spooky?.stop();
+}
+
+// ---- Politiesirene op de achtergrond (Gezocht-pagina): zacht "ta-too ta-too" onder de gewone muziek ----
+let siren: { stop: () => void; level: (f: number) => void } | null = null;
+
+function startSirenNow(): void {
+  if (!ctx || siren) return;
+  const c = ctx;
+  const bus = c.createGain();
+  bus.gain.setValueAtTime(0.0001, c.currentTime);
+  bus.gain.linearRampToValueAtTime(0.5, c.currentTime + 1.2); // zacht inzetten
+  bus.connect(out());
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 1800;
+  lp.connect(bus);
+  const osc = c.createOscillator();
+  osc.type = 'sawtooth';
+  const vol = c.createGain();
+  vol.gain.value = 0.045;
+  osc.connect(vol);
+  vol.connect(lp);
+  osc.frequency.setValueAtTime(660, c.currentTime);
+  osc.start();
+  // tweetonige sirene: afwisselend hoog en laag (440/587 Hz-achtige "ta-too"), ruim vooruit ingepland
+  const HI = 960;
+  const LO = 720;
+  const STEP = 0.62;
+  let next = c.currentTime;
+  let hi = true;
+  const plan = () => {
+    while (next - c.currentTime < 2) {
+      osc.frequency.setTargetAtTime(hi ? HI : LO, next, 0.025);
+      hi = !hi;
+      next += STEP;
+    }
+  };
+  plan();
+  const timer = window.setInterval(plan, 500);
+  siren = {
+    /** Sirene zachter/harder (1 = normaal, 0.2 = 80% zachter), met een vloeiende fade. */
+    level: (f: number) => {
+      const t = c.currentTime;
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setValueAtTime(bus.gain.value, t);
+      bus.gain.linearRampToValueAtTime(0.5 * f, t + 1);
+    },
+    stop: () => {
+      clearInterval(timer);
+      const t = c.currentTime;
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setValueAtTime(bus.gain.value, t);
+      bus.gain.linearRampToValueAtTime(0.0001, t + 0.6);
+      osc.stop(t + 0.7);
+      siren = null;
+    },
+  };
+}
+
+export function startSiren(): void {
+  deferStart('siren', startSirenNow);
+}
+
+export function setSirenLevel(f: number): void {
+  siren?.level(f);
+}
+
+export function stopSiren(): void {
+  cancelDeferred('siren');
+  siren?.stop();
 }
 
 export function stopParty(): void {

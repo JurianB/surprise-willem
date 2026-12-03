@@ -108,7 +108,6 @@ export default function PitchModal({ item, onDone, onClose }: { item: Item; seco
             <div className="pitch-info">
               <div className="pitch-kicker">🗣️ Willem houdt zijn verkooppraatje</div>
               <EditText id={item.id} field="naam" value={item.naam} className="pitch-name" />
-              <EditText id={item.id} field="omschrijving" value={item.omschrijving} className="pitch-desc" />
               <div className="pitch-prices">
                 <div><small>Aankoopprijs</small><b>€{item.inkoop}</b></div>
                 <div><small>Vraagprijs</small><b>€{item.vraag}</b></div>

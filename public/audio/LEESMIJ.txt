@@ -7,7 +7,7 @@ Staat het bestand er niet, dan is de kermis gewoon stil. Aan/uit zetten kan in h
 
 Bouwwoordenschatquiz-intro: zet hier je eigen thema-muziek (Bob de Bouwer):
 
-  bob-de-bouwer.mp3
+  bob.mp3
 
 Het speelt (met fade-in/out, herhalend) zolang het introscherm van de quiz in beeld is; de achtergrondmuziek gaat dan even uit.
 Staat het bestand er niet, dan is het scherm gewoon stil.

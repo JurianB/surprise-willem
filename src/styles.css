@@ -1823,8 +1823,8 @@ label.ph-selfie{cursor:pointer}
 
 
 /* notitieblok met tips + avatars (variant 'blok') */
-.blok-wrap{position:absolute;left:50%;margin-left:-690px;top:62px;width:1380px;height:1000px}
-.blok-scale{width:1380px;height:1000px;transform:scale(.93);transform-origin:50% 0}
+.blok-wrap{position:absolute;left:50%;margin-left:-690px;top:150px;width:1380px;height:1000px}
+.blok-scale{width:1380px;height:1000px;transform:scale(.86);transform-origin:50% 0}
 .blok-pad{position:relative;width:1380px;height:1000px;z-index:2;transform-origin:50% 50%}
 .blok-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .blok-head{position:absolute;left:0;top:20px;width:1352px;height:104px;display:flex;align-items:center;justify-content:space-between;padding:12px 56px 0 172px;color:#fff;box-sizing:border-box}
@@ -1837,3 +1837,12 @@ label.ph-selfie{cursor:pointer}
 .blok-text{position:absolute;left:360px;right:36px;bottom:3px;font-size:27px;line-height:30px;font-weight:700;color:#1d2a6b;font-family:'Segoe Print','Comic Sans MS',cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .ph-count{font-size:13px;font-weight:700;opacity:.6;text-align:center;margin:-4px 0 8px}
+
+.sp-rain.heavy i{width:3px;background:linear-gradient(180deg,rgba(210,225,255,0),rgba(210,225,255,.85))}
+.sp-rain.heavy i.storm{width:4px}
+
+/* afscheid: stoomboot bij zonsondergang */
+.afscheid{background:#2b1b5e;overflow:hidden}
+.afscheid-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.afscheid-title{position:absolute;left:0;right:0;top:130px;text-align:center;margin:0;font-size:104px;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3),0 0 40px rgba(255,200,120,.6);z-index:3}
+.afscheid .studio-go{z-index:4;left:auto;right:90px;bottom:90px}

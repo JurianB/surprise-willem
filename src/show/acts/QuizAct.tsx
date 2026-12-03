@@ -43,7 +43,8 @@ export default function QuizAct({ act, players, onDone, addPoints, addCorrect }:
       fx = playFaded(audio, 0.85);
     }
     return () => fx?.stop();
-  }, [act]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [act.id]); // alleen bij een nieuwe vraag: een herlaadde config mag de telefoons niet terugzetten naar 'kijk naar de tv'
 
   useEffect(() => {
     if (!gated || !showOpts) return;
@@ -110,7 +111,7 @@ export default function QuizAct({ act, players, onDone, addPoints, addCorrect }:
             </motion.div>
           </motion.div>
         )}
-        {(act.question.trim().toLowerCase() !== act.title.trim().toLowerCase() || preview) && <div className="q-text"><Editable actId={act.id} field="question" value={act.question} /></div>}
+        {((act.question.trim() !== '' && act.question.trim().toLowerCase() !== act.title.trim().toLowerCase()) || preview) && <div className="q-text"><Editable actId={act.id} field="question" value={act.question} /></div>}
         <div className={act.options.length > 2 ? `opt-grid ${act.options.length > 6 ? 'many' : act.options.length > 4 ? 'mid' : ''}` : ''}>
         {showOpts && act.options.map((o, i) => (
           <motion.div key={o} className={`opt-row ${phase === 'reveal' ? (i === act.correct ? 'win' : 'lose') : ''}`} initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.12 }}>

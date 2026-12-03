@@ -28,9 +28,9 @@ export default function Cue({ act, onStart, poemNo = 1, locked = false }: { act:
         <Movable id="inhoud" className="mv-block"><motion.div className="cue-page poem-page" initial={{ scale: 0.7, rotate: -6, opacity: 0 }} animate={{ scale: 1, rotate: -2, opacity: 1 }}>
           <div className="poem-icon">📜</div>
           <div className="poem-head"><Editable actId={act.id} field="heading" value={act.heading || `Lees gedicht ${poemNo} voor`} /></div>
-          <div className="poem-hint"><Editable actId={act.id} field="hint" value={act.hint || 'Klik daarna op Verder'} /></div>
+          <div className="poem-hint"><Editable actId={act.id} field="hint" value={act.hint || "Klik daarna op 'Gedicht gelezen'"} /></div>
         </motion.div></Movable>
-        {!editing && <Movable id="knop" className="show-next-wrap"><motion.button className={`big-btn ${locked ? 'locked' : 'pulse'}`} disabled={locked} onClick={onStart} whileHover={locked ? undefined : { scale: 1.05 }} whileTap={locked ? undefined : { scale: 0.95 }}>✔ Verder</motion.button></Movable>}
+        {!editing && <Movable id="knop" className="show-next-wrap"><motion.button className={`big-btn ${locked ? 'locked' : 'pulse'}`} disabled={locked} onClick={onStart} whileHover={locked ? undefined : { scale: 1.05 }} whileTap={locked ? undefined : { scale: 0.95 }}>✔ Gedicht gelezen</motion.button></Movable>}
       </div>
     );
   }

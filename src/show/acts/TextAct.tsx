@@ -20,7 +20,9 @@ const ROWS = 22; // 11 spelers x 2 tips
 
 /** Notitieblok (SVG-papier met regels) waarop de tips met de avatar ervoor van boven naar beneden komen te staan. */
 function Notepad({ act, players, lines, left, ended }: { act: ActProps<'text'>['act']; players: ActProps<'text'>['players']; lines: Line[]; left: number; ended: boolean }) {
-  const shown = lines.slice(0, ROWS);
+  // het blok scrolt mee: altijd de nieuwste regels in beeld
+  const offset = Math.max(0, lines.length - ROWS);
+  const shown = lines.slice(offset);
   // kleur per speler: op volgorde van de spelerslijst (stabiel), niet op volgorde van insturen
   const inkOf = (name: string) => {
     const i = players.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
@@ -55,11 +57,11 @@ function Notepad({ act, players, lines, left, ended }: { act: ActProps<'text'>['
           </svg>
           <div className="blok-head">
             <span className="blok-title">📓 Willem, vergeet niet…</span>
-            <span className="blok-count">{ended ? 'Het blok is vol!' : `✍️ ${lines.length} · nog ${left}s`}</span>
+            <span className="blok-count">{ended ? 'Het blok is klaar!' : `✍️ ${lines.length} · nog ${left}s`}</span>
           </div>
-          {shown.length === 0 && <div className="blok-empty">Stuur via je telefoon 1 of 2 dingen die Willem niet mag vergeten!</div>}
+          {shown.length === 0 && <div className="blok-empty">Stuur via je telefoon een aantal dingen die Willem niet mag vergeten!</div>}
           {shown.map((l, i) => (
-            <motion.div key={`${l.name}-${i}-${l.text}`} className="blok-row" style={{ top: RULE0 + i * PITCH - PITCH }} initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.35 }}>
+            <motion.div key={`${offset + i}-${l.name}-${l.text}`} className="blok-row" initial={{ x: -40, opacity: 0, top: RULE0 + i * PITCH - PITCH }} animate={{ x: 0, opacity: 1, top: RULE0 + i * PITCH - PITCH }} transition={{ duration: 0.35 }}>
               <span className="blok-face" style={{ boxShadow: `0 0 0 2px ${inkOf(l.name)}` }}><PlayerFace name={l.name} players={players} size={ROW_FACE} /></span>
               <span className="blok-name" style={{ color: inkOf(l.name) }}>{l.name}</span>
               <span className="blok-text" style={{ color: inkOf(l.name) }}>{l.text}</span>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { holdAudio } from '../sound';
+import { stopBob } from './bobMusic';
 import { DEFAULT_FLOW, PLAN, type Act, type Flow } from './plan';
 import { mergePlan } from './overrides';
 import { EMPTY_CONFIG, fetchConfig, onSaveStatus, saveConfig, type Layout, type ShowConfig, type TextFmt } from './config';
@@ -22,6 +23,7 @@ import QrAct from './acts/QrAct';
 import AnimAct from './acts/AnimAct';
 import WinnersAct from './acts/WinnersAct';
 import BouwQuizIntro from './acts/BouwQuizIntro';
+import AfscheidAct from './acts/AfscheidAct';
 import { markReset, onPlayers, postState, type Player } from '../net';
 
 type Step = 'cue' | 'play' | 'gift';
@@ -49,7 +51,7 @@ const POEM_LOCK_SECONDS = 10;
 
 const KIND_LABEL: Partial<Record<Act['kind'], string>> = {
   qr: 'Aanmelden', wanted: 'Wanted', vote: 'Stemmen', quiz: 'Quiz', song: 'Liedje raden', tap: 'Minigame', squash: 'Minigame', text: 'Tips/antwoorden',
-  handel: 'Veiling', anim: 'Animatie', bouwquiz: 'Bouwquiz', finale: 'Finale', winners: 'Uitslag',
+  handel: 'Veiling', anim: 'Animatie', bouwquiz: 'Bouwquiz', finale: 'Finale', winners: 'Uitslag', afscheid: 'Afscheid',
 };
 
 /** De show: voorlezen → onderdeel → cadeau, voor elk van de schermen uit het gedicht. Gedichtschermen zijn alleen een leesmoment. */
@@ -281,6 +283,13 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow.result, editMode, afterPlay]);
 
+  // Bob-de-Bouwer-muziek loopt door het hele bouwquiz-deel (intro + vragen) en stopt zodra je er uit bent
+  useEffect(() => {
+    const studio = (act.kind === 'vote' || act.kind === 'quiz') && !!act.studio;
+    if (!(act.kind === 'bouwquiz' || studio)) stopBob();
+  }, [act]);
+  useEffect(() => () => stopBob(), []);
+
   // een gedicht heeft alleen een voorleesscherm: nooit op 'play' blijven staan (bv. na een herstelde positie)
   useEffect(() => {
     if (!editMode && act.kind === 'poem' && step === 'play') setStep('cue');
@@ -401,6 +410,9 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
       case 'winners':
         body = <WinnersAct key={key} act={act} {...common} onDone={afterPlay} scores={scores} corrects={corrects} />;
         break;
+      case 'afscheid':
+        body = <AfscheidAct key={key} act={act} {...common} />;
+        break;
       case 'bouwquiz':
         body = <BouwQuizIntro key={key} act={act} {...common} />;
         break;
@@ -500,7 +512,7 @@ export default function ShowApp({ onExit, startAt = 0, editMode = false, onEditE
                   {touched && <span className="rail-dot" title="Aangepast">●</span>}
                   <span className="rail-emoji">{a.emoji}</span>
                   <span className="rail-title">{a.title}</span>
-                  <span className="rail-kind">{{ poem: 'gedicht', bouwquiz: 'quiz-intro', winners: 'slotpagina', qr: 'QR-code', wanted: 'wanted', song: 'liedje', anim: 'animatie', vote: 'stemmen', quiz: 'quiz', tap: 'schuren', squash: 'spinnen', text: 'tekst', handel: 'veiling (live)', finale: 'finale' }[a.kind]}{a.gift ? ` · ${a.gift.emoji}` : ''}</span>
+                  <span className="rail-kind">{{ poem: 'gedicht', bouwquiz: 'quiz-intro', winners: 'slotpagina', afscheid: 'afscheid', qr: 'QR-code', wanted: 'wanted', song: 'liedje', anim: 'animatie', vote: 'stemmen', quiz: 'quiz', tap: 'schuren', squash: 'spinnen', text: 'tekst', handel: 'veiling (live)', finale: 'finale' }[a.kind]}{a.gift ? ` · ${a.gift.emoji}` : ''}</span>
                 </div>
               );
             })}

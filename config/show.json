@@ -73,10 +73,15 @@
         "Een pool die muren stuct",
         "Een stevige lunch voor een klusdag",
         "Een bruine troffel"
-      ]
+      ],
+      "correct": 3
     },
     "notitieblok": {
       "seconds": 90
+    },
+    "liedje-gedicht": {
+      "hint": "",
+      "heading": ""
     }
   },
   "layout": {
@@ -182,15 +187,14 @@
     "gedicht-6",
     "bouwquiz",
     "bouwturk",
+    "bouwturk-intro",
     "muurvarken-intro",
     "muurvarken",
-    "muurvarken-gedicht",
     "muurvarken-antwoord",
     "bouwturk-gedicht",
+    "gedicht-8",
     "notitieblok",
-    "sokken",
-    "strafregels",
-    "finale",
+    "einde",
     "slot"
   ],
   "text": {

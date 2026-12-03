@@ -73,6 +73,7 @@ export type Act = Base &
     | { kind: 'handel'; pitchSeconds?: number; intro?: string[] }
     | { kind: 'finale' }
     | { kind: 'winners' }
+    | { kind: 'afscheid' }
   );
 
 export const PLAN: Act[] = [
@@ -136,20 +137,20 @@ export const PLAN: Act[] = [
     cue: '(Het liedje speelt vanzelf)', art: 'music', kind: 'song',
     // @ts-expect-error `title` bestaat ook in Base; hier bedoeld als liedtitel (bestaand gedrag)
     query: 'In de blote kont Mooi Wark', audio: './audio/kermis-refrein.mp3', title: 'In de blote kont', artist: 'Mooi Wark',
-    titleOptions: ['In de blote kont', 'Zie ginds komt de stoomboot', 'Hoera, een zesje!', 'Lang zal hij leven'], titleCorrect: 0,
-    artistOptions: ['Mooi Wark', 'Normaal', 'Snollebollekes', 'Jan Smit'], artistCorrect: 0,
+    titleOptions: ['Lang zal hij leven', 'Zie ginds komt de stoomboot', 'In de blote kont', 'Hoera, een zesje!'], titleCorrect: 2,
+    artistOptions: ['Snollebollekes', 'Mooi Wark', 'Normaal', 'Jan Smit'], artistCorrect: 1,
   },
   {
     id: 'liedje-gedicht', nr: 8, title: 'Het kermis-liedje', emoji: '🎪', seconds: 0, piet: PIETEN.politie,
     line: 'DJ-piet draaide het, Willem deed de rest.',
-    cue: 'Dit liedje komt Willem vast heel bekend voor,', gift: { naam: 'cadeau 2', emoji: '🎁', text: 'Open cadeau 2' }, art: 'kermis', kind: 'poem',
+    cue: 'Dit liedje komt Willem vast heel bekend voor,', gift: { naam: 'cadeau 2', emoji: '🎁', text: 'Open cadeau 2', sub: 'Ik zou de volgende keer voor de inhoud van dit cadeautje gaan,\nHopelijk mag je dan op de kermis blijven en blijft je broek aan...' }, art: 'kermis', kind: 'poem',
   },
   {
     id: 'spook', nr: 9, title: 'De spooktocht', emoji: '👻', seconds: 0, piet: PIETEN.politie, skipCue: true,
     line: 'Doetinchem, de spooktocht… een hart dat bijna stilstond!',
     cue: 'Tijdens de spooktocht in Doetinchem heb je ook nog bijna een hart stil laten staan,',
     art: 'ghost', kind: 'anim', variant: 'ghost', caption: 'Spooktocht Doetinchem', heading: 'Lees gedicht 4 voor',
-    gift: { naam: 'cadeau 3', emoji: '🎁', text: 'Open cadeau 3' },
+    gift: { naam: 'cadeau 3', emoji: '🎁', text: 'Open cadeau 3', sub: 'Kleding van een ander wilde je dus graag vervuilen,\nIk heb je zelf maar een schoon cadeau gegeven, anders zou je huilen.' },
   },
   {
     id: 'kruipruimte', nr: 10, title: 'Wie ging de kruipruimte in?', emoji: '🕷️', seconds: 25, piet: PIETEN.ict, skipCue: true,
@@ -162,7 +163,7 @@ export const PLAN: Act[] = [
   {
     id: 'kruipruimte-gedicht', nr: 11, title: 'Spoedeisende hulp', emoji: '🚑', seconds: 0, piet: PIETEN.ict,
     line: 'Zenuwen van staal… behalve bij spinnen.',
-    cue: 'Willem, op de spoedeisende hulp ga jij alle uitdagingen tegemoet,', art: 'spiders', kind: 'poem', gift: { naam: 'cadeau 4', emoji: '🎁', text: 'Open cadeau 4' },
+    cue: 'Willem, op de spoedeisende hulp ga jij alle uitdagingen tegemoet,', art: 'spiders', kind: 'poem', gift: { naam: 'cadeau 4', emoji: '🎁', text: 'Open cadeau 4', sub: 'Ik help je met een oplossing voor de volgende keer,\nNa dit cadeau voel je je onverslaanbaar en heb je geen angsten meer!' },
   },
   {
     id: 'gedicht-6', nr: 12, title: 'Gedicht 6', emoji: '📜', seconds: 0, piet: PIETEN.ict,
@@ -179,18 +180,24 @@ export const PLAN: Act[] = [
     id: 'bouwturk-gedicht', nr: 12, title: 'Verbouwen: veel zelf doen', emoji: '🧱', seconds: 0, piet: PIETEN.boekhoud,
     line: 'Vloerverwarming, helemaal zelf gelegd!',
     cue: 'Bij het verbouwen van een woning kun je ook veel kosten voorkomen,', art: 'house', kind: 'poem',
+    gift: { naam: 'cadeau 5', emoji: '🎁', text: 'Open cadeau 5' },
+  },
+  {
+    id: 'bouwturk-intro', nr: 13, title: 'De bouwturk', emoji: '🧱', seconds: 0, piet: PIETEN.boekhoud, skipCue: true,
+    line: 'Een bouwturk?', cue: '(Geen gedicht: de studio-tekst staat meteen op het scherm)', art: 'house', kind: 'bouwquiz',
+    subtitle: '', lines: ['Nina voert deze functie vaak uit als Willem op de trap blijft staan,', 'Met alle spullen moet ze dan als ‘bouwturk’ door het hele huis gaan.'], autoSeconds: 15,
   },
   {
     id: 'bouwturk', nr: 13, title: 'Wat is een bouwturk?', emoji: '🧱', seconds: 25, piet: PIETEN.boekhoud, skipCue: true,
     line: 'Spreekt u de bouwtaal? Stem op je telefoon!',
-    cue: '(Geen gedicht: de vraag staat meteen op het scherm)', art: 'house', kind: 'vote', studio: true,
-    question: 'Wat is een bouwturk?', options: ['Iemand die zelf zijn huis verbouwt', 'Een bouwvakker die alles aanpakt', 'Een soort bouwkraan', 'Een stoere tegelzetter'],
-    reveal: '',
+    cue: '(Geen gedicht: de vraag staat meteen op het scherm)', art: 'house', kind: 'quiz', studio: true,
+    question: 'Wat is een bouwturk?', options: ['Iemand die zelf zijn huis verbouwt', 'Een bouwvakker die alles aanpakt', 'Een soort bouwkraan', 'Een stoere tegelzetter', 'Een loopjongen', 'Een bouwvakker uit Turkije'], correct: 4,
+    explain: 'Een bouwturk is een loopjongen 🧱',
   },
   {
     id: 'muurvarken-intro', nr: 14, title: 'Het muurvarken', emoji: '🐷', seconds: 0, piet: PIETEN.boekhoud, skipCue: true,
     line: 'Een muurvarken?', cue: '(Geen gedicht: de studio-tekst staat meteen op het scherm)', art: 'house', kind: 'bouwquiz',
-    subtitle: '', lines: ['Ook een ‘muurvarken’ was mij nog niet bekend voorgekomen,', 'Ook dit is niet het werk van mijn dromen.'], autoSeconds: 15,
+    subtitle: '', lines: ['Ook een ‘muurvarken’ was mij nog niet bekend voorgekomen,', 'Ook dit is niet iets wat voorkomt in mijn dromen...'], autoSeconds: 15,
   },
   {
     id: 'muurvarken-gedicht', nr: 14, title: 'Het muurvarken', emoji: '🐷', seconds: 0, piet: PIETEN.boekhoud,
@@ -201,20 +208,25 @@ export const PLAN: Act[] = [
     id: 'muurvarken', nr: 15, title: 'Wat is een muurvarken?', emoji: '🐷', seconds: 25, piet: PIETEN.boekhoud, skipCue: true,
     line: 'Wat is een muurvarken? Stem op je telefoon!',
     cue: '(Geen gedicht: de vraag staat meteen op het scherm)', art: 'house', kind: 'quiz', studio: true,
-    question: 'Wat is een muurvarken?', options: ['Een pool die muren stuct', 'Een spaarvarken voor in de muur', 'Een soort bouwkraan', 'Een loopjongen'], correct: 0,
+    question: 'Wat is een muurvarken?', options: ['Een spaarvarken voor in de muur', 'Een soort bouwmateriaal', 'Een ton stinkend cement', 'Een pool die muren stuct', 'Een stevige lunch voor een klusdag', 'Een bruine troffel'], correct: 3,
     explain: 'Een muurvarken heet ook wel een ‘stucpool’ 🧱',
   },
   {
-    id: 'muurvarken-antwoord', nr: 16, title: 'Het antwoord: stucpool', emoji: '📜', seconds: 0, piet: PIETEN.boekhoud,
-    line: 'Een stucpool dus!',
-    cue: 'Een muurvarken heet ook wel een ‘stucpool’ blijkt,', art: 'house', kind: 'poem',
-    gift: { naam: 'cadeau 5', emoji: '🎁', text: 'Open cadeau 5' },
+    id: 'muurvarken-antwoord', nr: 16, title: 'Het antwoord: stucpool', emoji: '📜', seconds: 0, piet: PIETEN.boekhoud, skipCue: true,
+    line: 'Een stucpool dus!', cue: '(Geen gedicht: de studio-tekst staat meteen op het scherm)', art: 'house', kind: 'bouwquiz',
+    subtitle: '', lines: ['Een muurvarken heet ook wel een ‘stucpool’ blijkt,', 'Dit is iemand uit Polen die muren stuct, wat mij ook wel logisch lijkt.'], autoSeconds: 15,
+  },
+  {
+    id: 'gedicht-8', nr: 17, title: 'Het notitieblok-gedicht', emoji: '📓', seconds: 0, piet: PIETEN.ict,
+    line: 'Een notitieblok voor Willem!',
+    cue: 'Jij vroeg een notitieblok om je gedachten niet te verliezen,', art: 'notebook', kind: 'poem',
+    gift: { naam: 'cadeau 6', emoji: '🎁', text: 'Open cadeau 6', sub: 'Iedereen mag zometeen zijn of haar ideeën naar het scherm sturen,\nDan kun jij bij verveling even in je boekje gluren.' },
   },
   {
     id: 'notitieblok', nr: 17, title: 'Het notitieblok', emoji: '📓', seconds: 30, piet: PIETEN.ict, skipCue: true,
     line: 'Wat mag Willem niet (meer) vergeten? Stuur het in!',
     cue: '(Geen gedicht: het notitieblok staat meteen op het scherm)', art: 'notebook', kind: 'text', variant: 'blok',
-    prompt: 'Wat mag Willem niet (meer) vergeten?', maxLines: 2,
+    prompt: 'Wat mag Willem niet (meer) vergeten?', maxLines: 100,
   },
   {
     id: 'sokken', nr: 17, title: 'Happy Socks in het ziekenhuis', emoji: '🧦', seconds: 0, piet: PIETEN.ict, skipCue: true,
@@ -243,6 +255,10 @@ export const PLAN: Act[] = [
     line: 'Het is nu klaar! Geniet van de avond en je cadeautjes!',
     cue: 'Willem, ik hou je niet meer voor de gek, het is nu klaar,', art: 'party', kind: 'finale',
   },  {
+    id: 'einde', nr: 19, title: 'Dag Sinterklaasje!', emoji: '🚢', seconds: 0, piet: PIETEN.ict, skipCue: true,
+    line: 'Tot volgend jaar!', cue: '(Geen gedicht: de afscheidsscène staat meteen op het scherm)', art: 'house', kind: 'afscheid',
+  },
+  {
     id: 'slot', nr: 20, title: 'De beste meespeler', emoji: '🏆', seconds: 0, piet: PIETEN.ict, skipCue: true,
     line: 'En de winnaar is…', cue: '(Slotpagina: de uitslag staat meteen op het scherm)', art: 'party', kind: 'winners',
   },

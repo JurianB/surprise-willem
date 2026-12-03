@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { sfx } from '../../sound';
-import { playFaded } from '../fade';
+import { audioHeldMs, sfx } from '../../sound';
+import { setBobLevel, startBob } from '../bobMusic';
 import { StudioBackdrop, QuizStand } from '../Studio';
 import { OptionsDelayBar, pushAct, useCountdown } from '../ui';
 import { Editable, Movable } from '../EditContext';
@@ -17,6 +17,7 @@ export default function BouwQuizIntro({ act, onDone }: ActProps<'bouwquiz'>) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [left]);
 
+  const [ready, setReady] = useState(false); // de startknop is de eerste 10 seconden uitgeschakeld
   useEffect(() => {
     if (timed) {
       pushAct({ id: act.id, kind: 'wait', title: 'Willem leest gedicht voor', text: '' });
@@ -24,11 +25,11 @@ export default function BouwQuizIntro({ act, onDone }: ActProps<'bouwquiz'>) {
     }
     pushAct({ id: act.id, kind: 'vote', title: act.title, question: 'Kijk naar de tv! 📺', options: [], locked: true });
     if (!timed) sfx.fanfare();
-    // thema-muziek: fade-in, en fade-out zodra dit scherm weggaat; stil als het bestand er niet is
-    const audio = new Audio(act.audio ?? '/audio/bob-de-bouwer.mp3');
-    audio.loop = true;
-    const fx = playFaded(audio, 0.8, 1500, 1500);
-    return () => fx.stop();
+    // thema-muziek (eigen mp3, stil als het bestand er niet is): blijft op normaal volume tot de quiz gestart wordt en loopt daarna zachter door;
+    // ShowApp stopt hem zodra het bouwquiz-deel voorbij is
+    startBob(act.audio ?? './audio/bob.mp3', 0.8);
+    const unlock = setTimeout(() => setReady(true), audioHeldMs() + 10000);
+    return () => clearTimeout(unlock);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -47,7 +48,7 @@ export default function BouwQuizIntro({ act, onDone }: ActProps<'bouwquiz'>) {
       </Movable>
       <QuizStand left={timed ? '?' : null} label={timed ? 'Vraag volgt' : 'Straks hier'} />
       {timed && <OptionsDelayBar ms={(act.autoSeconds ?? 0) * 1000} show={false} />}
-      {!timed && <button className="big-btn studio-go" onClick={onDone}>➜ Start de quiz</button>}
+      {!timed && <button className={`big-btn studio-go ${ready ? '' : 'locked'}`} disabled={!ready} onClick={() => { setBobLevel(0.8 * 0.3); onDone(); }}>➜ Start de quiz</button>}
     </div>
   );
 }

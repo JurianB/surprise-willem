@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { duckMusic, startSpooky, startStorm, stopSpooky, stopStorm, thunder } from '../../sound';
+import { audioHeldMs, duckMusic, setSpookLevel, startSpooky, startStorm, stopSpooky, stopStorm, thunder } from '../../sound';
 
 const DROPS = Array.from({ length: 90 }, (_, i) => ({
   left: (i * 37) % 100,
@@ -108,16 +108,35 @@ function boltPath(): { main: string; branch: string } {
   return { main: pts.join(' '), branch };
 }
 
+// extra regen voor de overdreven intro (dichter en veel sneller)
+const STORM_DROPS = Array.from({ length: 170 }, (_, i) => ({
+  left: (i * 29 + 7) % 100,
+  delay: ((i * 41) % 100) / 100 * 0.5,
+  dur: 0.28 + ((i * 13) % 20) / 100,
+  h: 70 + ((i * 19) % 60),
+}));
+
 /** Schermvullend spookbeeld: onweer met bliksem en donder, regen, vleermuizen, brandende pompoenen en mist. */
 export default function SpookScene({ quiet = false }: { quiet?: boolean }) {
   const [strike, setStrike] = useState<{ id: number; x: number; main: string; branch: string } | null>(null);
+  const [intro, setIntro] = useState(!quiet); // 2 seconden overdreven regen en onweer bij het binnenkomen
 
   useEffect(() => {
     if (quiet) return;
     startStorm();
     startSpooky();
     const release = duckMusic();
+    // het gedicht wordt voorgelezen: de eerste 5 seconden normaal volume (gerekend vanaf het begin van het geluid), daarna de helft
+    setSpookLevel(1, 0.05);
+    // intro: de eerste 2 s luider (onweer en regen overdreven), dan normaal, na 5 s de helft
+    const h = audioHeldMs() + 60;
+    const timers = [
+      setTimeout(() => setSpookLevel(1.7, 0.1), h),
+      setTimeout(() => setSpookLevel(1, 0.6), h + 2000),
+      setTimeout(() => setSpookLevel(0.5), h + 5000),
+    ];
     return () => {
+      timers.forEach(clearTimeout);
       stopStorm();
       stopSpooky();
       release();
@@ -138,10 +157,25 @@ export default function SpookScene({ quiet = false }: { quiet?: boolean }) {
         next(4000 + Math.random() * 5000);
       }, ms);
     };
-    next(1500);
+    // intro: vier bliksems met donder vlak achter elkaar (gerekend vanaf het moment dat het geluid mag starten)
+    const h = quiet ? 0 : audioHeldMs();
+    const introTimers = quiet
+      ? []
+      : [0, 350, 800, 1300].map((ms) =>
+          setTimeout(() => {
+            if (!alive) return;
+            id++;
+            setStrike({ id, x: Math.random() * 70 + 10, ...boltPath() });
+          }, h + ms),
+        );
+    if (!quiet) [0.05, 0.4, 0.85, 1.35].forEach((d) => thunder(d));
+    const endIntro = setTimeout(() => setIntro(false), h + 2000);
+    next(h + 3800);
     return () => {
       alive = false;
       clearTimeout(t);
+      clearTimeout(endIntro);
+      introTimers.forEach(clearTimeout);
     };
   }, [quiet]);
 
@@ -239,9 +273,12 @@ export default function SpookScene({ quiet = false }: { quiet?: boolean }) {
 
       <div className="sp-fog f1" />
       <div className="sp-fog f2" />
-      <div className="sp-rain">
+      <div className={`sp-rain ${intro ? 'heavy' : ''}`}>
         {DROPS.map((d, i) => (
           <i key={i} style={{ left: `${d.left}%`, height: d.h, animationDelay: `${d.delay}s`, animationDuration: `${d.dur}s` }} />
+        ))}
+        {intro && STORM_DROPS.map((d, i) => (
+          <i key={`s${i}`} className="storm" style={{ left: `${d.left}%`, height: d.h, animationDelay: `${d.delay}s`, animationDuration: `${d.dur}s` }} />
         ))}
       </div>
       {strike && <div key={`f${strike.id}`} className="sp-flash" />}

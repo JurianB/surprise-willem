@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Ambient from '../../components/Ambient';
-import { sfx } from '../../sound';
+import { duckMusic, setSirenLevel, sfx, startSiren, stopSiren } from '../../sound';
 import { burst } from '../../fx';
 import { OptionsDelayBar, useOptionsDelay, ActArt, PietHost, pushAct, useActMessages, useCountdown } from '../ui';
 import AutoButton from '../AutoButton';
@@ -27,6 +27,16 @@ export function Poster(_: { reveal?: boolean }) {
 export default function VoteAct({ act, players, onDone }: ActProps<'vote'>) {
   const { preview } = useContext(EditCtx);
   const [phase, setPhase] = useState<'ask' | 'reveal'>('ask');
+  // Gezocht-pagina: zachte politiesirene op de achtergrond
+  useEffect(() => {
+    if (!act.poster || preview) return;
+    startSiren();
+    const unduck = duckMusic(); // op deze pagina alleen de sirene, geen achtergrondmuziek (ook niet bij het binnenkomen)
+    return () => {
+      stopSiren();
+      unduck();
+    };
+  }, [act.poster, preview]);
   const [votes, setVotes] = useState<Record<string, number>>({});
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -35,11 +45,17 @@ export default function VoteAct({ act, players, onDone }: ActProps<'vote'>) {
   const showOpts = useOptionsDelay(gated, (act.optDelay ?? 7) * 1000);
   const left = useCountdown(act.seconds, phase === 'ask' && !preview && showOpts, showOpts ? 1 : 0);
 
+  // zodra de antwoorden er zijn: sirene 80% zachter
+  useEffect(() => {
+    if (!act.poster || preview || !showOpts) return;
+    setSirenLevel(0.2);
+  }, [act.poster, preview, showOpts]);
+
   useEffect(() => {
     if (preview) return;
     pushAct({ id: act.id, kind: 'vote', title: act.title, question: act.question, options: gated ? [] : act.options, endsIn: gated ? 0 : act.seconds * 1000 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [act]);
+  }, [act.id]);
 
   useEffect(() => {
     if (!gated || !showOpts) return;
